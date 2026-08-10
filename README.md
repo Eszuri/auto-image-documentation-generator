@@ -19,8 +19,19 @@ Aplikasi desktop native Windows C# WPF berkinerja tinggi yang dirancang untuk me
   * **Pemilih File Massal**: Pilih banyak file gambar sekaligus menggunakan dialog penelusuran.
   * **Pemindai Folder**: Memindai semua format yang didukung (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.gif`).
 * 🔍 **Modal Pratinjau Zoom Gambar (Full-Resolution Viewer)**:
-  * Mengeklik kartu thumbnail gambar pada daftar akan membuka antarmuka pratinjau resolusi penuh (*Fullscreen Modal Zoom Overlay*).
+  * **Klik Sekali**: Memilih gambar pada daftar.
+  * **Double-Klik**: Membuka antarmuka pratinjau resolusi penuh (*Fullscreen Modal Zoom Overlay*).
   * Dilengkapi informasi detail gambar (dimensi piksel, ukuran file, posisi urutan gambar) serta tombol navigasi Gambar Sebelumnya (`◀`), Gambar Selanjutnya (`▶`), atau tombol penutup (`✕` / tombol `Esc`).
+* ⌨️ **Dukungan Pintasan Keyboard (Shortcuts System)**:
+  * `Ctrl + O`: Tambah File Gambar | `Ctrl + F`: Tambah Folder Gambar.
+  * `Ctrl + Z`: Undo (Batal Tindakan) | `Ctrl + Y`: Redo (Ulangi Tindakan).
+  * `Ctrl + S`: Buat Dokumen Word (`.docx`) | `Ctrl + B`: Telusuri Lokasi Simpan.
+  * `Delete`: Hapus Gambar Terpilih | `Ctrl + Delete`: Kosongkan Semua Gambar.
+  * `Alt + ↑ / ↓`: Pindahkan Urutan Gambar Naik / Turun.
+  * `F1`: Menampilkan Panduan Dialog Pintasan Keyboard.
+* ↩️ **Sistem Undo & Redo (Riwayat Tindakan)**:
+  * Tombol **`↩ Undo`** (`Ctrl + Z`) untuk membatalkan penambahan, penghapusan, pengosongan, atau pengubahan posisi urutan gambar.
+  * Tombol **`↪ Redo`** (`Ctrl + Y` / `Ctrl + Shift + Z`) untuk mengulangi tindakan yang sebelumnya dibatalkan.
 * 📐 **Modus Tata Letak Pintar**:
   * **Kiri ke Kanan (Alur Otomatis)** *(Default)*: Gambar mengalir berdampingan dari kiri ke kanan, dan otomatis pindah ke baris bawah saat menyentuh batas margin kanan.
   * **1 Gambar per Baris (Rata Tengah)**: Tata letak terpusat di tengah dengan satu gambar per baris.

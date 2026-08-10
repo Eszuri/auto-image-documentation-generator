@@ -99,6 +99,18 @@ namespace AutoDocxGenerator.ViewModels
         [ObservableProperty]
         private string _previewModalInfo = string.Empty;
 
+        [ObservableProperty]
+        private bool _isShortcutsHelpOpen;
+
+        [ObservableProperty]
+        private bool _canUndo;
+
+        [ObservableProperty]
+        private bool _canRedo;
+
+        private readonly Stack<List<ImageItem>> _undoStack = new();
+        private readonly Stack<List<ImageItem>> _redoStack = new();
+
         public MainViewModel(IDocxGeneratorService docxService, ISettingsService settingsService, IContextMenuService contextMenuService)
         {
             _docxService = docxService;
@@ -322,6 +334,7 @@ namespace AutoDocxGenerator.ViewModels
 
         public void AddImageFiles(IEnumerable<string> filePaths)
         {
+            SaveStateForUndo();
             int addedCount = 0;
             string? firstFolder = null;
 
@@ -400,6 +413,7 @@ namespace AutoDocxGenerator.ViewModels
         {
             if (SelectedImage != null)
             {
+                SaveStateForUndo();
                 int index = ImageList.IndexOf(SelectedImage);
                 ImageList.Remove(SelectedImage);
 
@@ -415,9 +429,13 @@ namespace AutoDocxGenerator.ViewModels
         [RelayCommand]
         private void ClearAll()
         {
-            ImageList.Clear();
-            SelectedImage = null;
-            StatusText = "Daftar gambar dikosongkan.";
+            if (ImageList.Count > 0)
+            {
+                SaveStateForUndo();
+                ImageList.Clear();
+                SelectedImage = null;
+                StatusText = "Daftar gambar dikosongkan.";
+            }
         }
 
         [RelayCommand]
@@ -427,6 +445,7 @@ namespace AutoDocxGenerator.ViewModels
             int idx = ImageList.IndexOf(SelectedImage);
             if (idx > 0)
             {
+                SaveStateForUndo();
                 var item = SelectedImage;
                 ImageList.RemoveAt(idx);
                 ImageList.Insert(idx - 1, item);
@@ -441,6 +460,7 @@ namespace AutoDocxGenerator.ViewModels
             int idx = ImageList.IndexOf(SelectedImage);
             if (idx >= 0 && idx < ImageList.Count - 1)
             {
+                SaveStateForUndo();
                 var item = SelectedImage;
                 ImageList.RemoveAt(idx);
                 ImageList.Insert(idx + 1, item);
@@ -613,6 +633,67 @@ namespace AutoDocxGenerator.ViewModels
             {
                 OpenPreviewModal(ImageList[0]);
             }
+        }
+
+        [RelayCommand]
+        public void ToggleShortcutsHelp()
+        {
+            IsShortcutsHelpOpen = !IsShortcutsHelpOpen;
+        }
+
+        [RelayCommand]
+        public void CloseShortcutsHelp()
+        {
+            IsShortcutsHelpOpen = false;
+        }
+
+        private void SaveStateForUndo()
+        {
+            _undoStack.Push(new List<ImageItem>(ImageList));
+            _redoStack.Clear();
+            UpdateUndoRedoState();
+        }
+
+        private void UpdateUndoRedoState()
+        {
+            CanUndo = _undoStack.Count > 0;
+            CanRedo = _redoStack.Count > 0;
+        }
+
+        [RelayCommand]
+        public void Undo()
+        {
+            if (_undoStack.Count == 0) return;
+
+            _redoStack.Push(new List<ImageItem>(ImageList));
+            var previous = _undoStack.Pop();
+
+            ImageList.Clear();
+            foreach (var item in previous)
+            {
+                ImageList.Add(item);
+            }
+
+            UpdateUndoRedoState();
+            StatusText = "Batal tindakan (Undo) berhasil.";
+        }
+
+        [RelayCommand]
+        public void Redo()
+        {
+            if (_redoStack.Count == 0) return;
+
+            _undoStack.Push(new List<ImageItem>(ImageList));
+            var next = _redoStack.Pop();
+
+            ImageList.Clear();
+            foreach (var item in next)
+            {
+                ImageList.Add(item);
+            }
+
+            UpdateUndoRedoState();
+            StatusText = "Ulangi tindakan (Redo) berhasil.";
         }
     }
 }

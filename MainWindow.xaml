@@ -5,8 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:AutoDocxGenerator.ViewModels"
         mc:Ignorable="d"
-        Title="Dokumentasi Gambar Generator v1.0.0" Height="720" Width="1120"
-        MinHeight="640" MinWidth="920"
+        Title="Dokumentasi Gambar Generator v1.0.0" Height="790" Width="1140"
+        MinHeight="700" MinWidth="940"
         Icon="app_icon.png"
         WindowStartupLocation="CenterScreen"
         Background="#F8FAFC"
@@ -17,6 +17,21 @@
     <Window.DataContext>
         <vm:MainViewModel />
     </Window.DataContext>
+
+    <Window.InputBindings>
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding AddFilesCommand}" />
+        <KeyBinding Key="F" Modifiers="Control" Command="{Binding AddFolderCommand}" />
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding GenerateDocxCommand}" />
+        <KeyBinding Key="B" Modifiers="Control" Command="{Binding BrowseOutputPathCommand}" />
+        <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}" />
+        <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}" />
+        <KeyBinding Key="Z" Modifiers="Control+Shift" Command="{Binding RedoCommand}" />
+        <KeyBinding Key="Delete" Command="{Binding RemoveSelectedCommand}" />
+        <KeyBinding Key="Delete" Modifiers="Control" Command="{Binding ClearAllCommand}" />
+        <KeyBinding Key="Up" Modifiers="Alt" Command="{Binding MoveUpCommand}" />
+        <KeyBinding Key="Down" Modifiers="Alt" Command="{Binding MoveDownCommand}" />
+        <KeyBinding Key="F1" Command="{Binding ToggleShortcutsHelpCommand}" />
+    </Window.InputBindings>
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
@@ -94,12 +109,24 @@
         <!-- Header Banner -->
         <Border Grid.Row="0" Background="#0F172A" Padding="24,16">
             <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="📄 Dokumentasi Gambar Generator v1.0.0" 
                                Foreground="White" FontSize="19" FontWeight="Bold" />
                     <TextBlock Text="Konversi &amp; tata letak banyak gambar ke dokumen Microsoft Word secara otomatis" 
                                Foreground="#94A3B8" FontSize="12" Margin="0,3,0,0" />
                 </StackPanel>
+
+                <Button Grid.Column="1" Content="⌨️ Pintasan (F1)" 
+                        Command="{Binding ToggleShortcutsHelpCommand}" 
+                        Style="{StaticResource SecondaryButtonStyle}" 
+                        Background="#1E293B" Foreground="#E2E8F0" BorderBrush="#334155" 
+                        Padding="12,6" FontSize="12" VerticalAlignment="Center" 
+                        ToolTip="Buka Daftar Pintasan Keyboard (F1)" />
             </Grid>
         </Border>
 
@@ -123,12 +150,14 @@
 
                 <!-- Toolbar -->
                 <WrapPanel Grid.Row="0" Margin="0,0,0,10">
-                    <Button Content="➕ Tambah File" Command="{Binding AddFilesCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" />
-                    <Button Content="📁 Tambah Folder" Command="{Binding AddFolderCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" />
-                    <Button Content="⬆ Naik" Command="{Binding MoveUpCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" />
-                    <Button Content="⬇ Turun" Command="{Binding MoveDownCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" />
-                    <Button Content="🗑 Hapus" Command="{Binding RemoveSelectedCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" />
-                    <Button Content="🧹 Kosongkan" Command="{Binding ClearAllCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" />
+                    <Button Content="➕ Tambah File" Command="{Binding AddFilesCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Tambah File Gambar (Ctrl+O)" />
+                    <Button Content="📁 Tambah Folder" Command="{Binding AddFolderCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Tambah Folder Gambar (Ctrl+F)" />
+                    <Button Content="↩ Undo" Command="{Binding UndoCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Batal Tindakan Terakhir (Ctrl+Z)" />
+                    <Button Content="↪ Redo" Command="{Binding RedoCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Ulangi Tindakan (Ctrl+Y)" />
+                    <Button Content="⬆ Naik" Command="{Binding MoveUpCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Pindahkan Gambar Naik (Alt+↑)" />
+                    <Button Content="⬇ Turun" Command="{Binding MoveDownCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Pindahkan Gambar Turun (Alt+↓)" />
+                    <Button Content="🗑 Hapus" Command="{Binding RemoveSelectedCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Hapus Gambar Terpilih (Delete)" />
+                    <Button Content="🧹 Kosongkan" Command="{Binding ClearAllCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Kosongkan Seluruh Daftar (Ctrl+Delete)" />
                 </WrapPanel>
 
                 <!-- ListView or Drop Area -->
@@ -157,9 +186,9 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Border Width="155" Height="165" Margin="5" Background="#F8FAFC" CornerRadius="8" BorderBrush="#E2E8F0" BorderThickness="1"
-                                            Cursor="Hand" ToolTip="Klik untuk memperbesar / melihat ukuran penuh">
+                                            Cursor="Hand" ToolTip="Double-klik untuk memperbesar (Zoom) | Klik untuk memilih">
                                         <Border.InputBindings>
-                                            <MouseBinding MouseAction="LeftClick" 
+                                            <MouseBinding MouseAction="LeftDoubleClick" 
                                                           Command="{Binding DataContext.OpenPreviewModalCommand, RelativeSource={RelativeSource AncestorType=ListView}}" 
                                                           CommandParameter="{Binding}" />
                                         </Border.InputBindings>
@@ -382,6 +411,87 @@
                     <TextBlock Text="{Binding PreviewModalInfo}" FontSize="13" Foreground="#E2E8F0" FontWeight="SemiBold" TextAlignment="Center" />
                 </Border>
             </Grid>
+        </Grid>
+
+        <!-- Keyboard Shortcuts Help Modal Overlay -->
+        <Grid Grid.RowSpan="3" 
+              Visibility="{Binding IsShortcutsHelpOpen, Converter={StaticResource BoolToVisConverter}}" 
+              Panel.ZIndex="1000">
+            <!-- Dark Backdrop -->
+            <Border Background="#CC0F172A">
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" Command="{Binding CloseShortcutsHelpCommand}" />
+                </Border.InputBindings>
+            </Border>
+
+            <!-- Dialog Box -->
+            <Border Background="White" CornerRadius="12" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" BorderBrush="#E2E8F0" BorderThickness="1">
+                <StackPanel>
+                    <Grid Margin="0,0,0,16">
+                        <TextBlock Text="⌨️ Pintasan Keyboard (Shortcuts)" FontSize="16" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" />
+                        <Button Content="✕" Command="{Binding CloseShortcutsHelpCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" Width="28" Height="28" Padding="0" />
+                    </Grid>
+
+                    <Separator Margin="0,0,0,14" Background="#E2E8F0"/>
+
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + O" FontWeight="Bold" Foreground="#2563EB" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Tambah File Gambar" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + F" FontWeight="Bold" Foreground="#2563EB" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Tambah Folder Gambar" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + S" FontWeight="Bold" Foreground="#2563EB" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Buat Dokumen Word (.docx)" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + Z" FontWeight="Bold" Foreground="#8B5CF6" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Batal Tindakan (Undo)" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + Y" FontWeight="Bold" Foreground="#8B5CF6" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Ulangi Tindakan (Redo)" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+
+                    <Separator Margin="0,8,0,10" Background="#F1F5F9"/>
+
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Delete" FontWeight="Bold" Foreground="#DC2626" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Hapus Gambar Terpilih" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + Delete" FontWeight="Bold" Foreground="#DC2626" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Kosongkan Semua Gambar" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Alt + ↑ / ↓" FontWeight="Bold" Foreground="#0284C7" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Pindahkan Gambar Naik / Turun" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+
+                    <Separator Margin="0,8,0,10" Background="#F1F5F9"/>
+
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Klik Gambar" FontWeight="Bold" Foreground="#059669" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Pilih Gambar di Daftar" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Double-Klik" FontWeight="Bold" Foreground="#059669" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Pratinjau Zoom Resolusi Penuh" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Esc" FontWeight="Bold" Foreground="#475569" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Tutup Pratinjau / Dialog Modal" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="← / →" FontWeight="Bold" Foreground="#059669" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Navigasi Gambar Sebelum / Sesudah" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+
+                    <Button Content="Tutup" Command="{Binding CloseShortcutsHelpCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,18,0,0" Height="36" />
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>

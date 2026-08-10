@@ -52,22 +52,32 @@ namespace AutoDocxGenerator
         protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (DataContext is MainViewModel vm && vm.IsPreviewModalOpen)
+            if (DataContext is MainViewModel vm)
             {
-                if (e.Key == System.Windows.Input.Key.Escape)
+                if (vm.IsShortcutsHelpOpen && e.Key == System.Windows.Input.Key.Escape)
                 {
-                    vm.ClosePreviewModal();
+                    vm.CloseShortcutsHelp();
                     e.Handled = true;
+                    return;
                 }
-                else if (e.Key == System.Windows.Input.Key.Left)
+
+                if (vm.IsPreviewModalOpen)
                 {
-                    vm.PreviousPreviewImage();
-                    e.Handled = true;
-                }
-                else if (e.Key == System.Windows.Input.Key.Right)
-                {
-                    vm.NextPreviewImage();
-                    e.Handled = true;
+                    if (e.Key == System.Windows.Input.Key.Escape)
+                    {
+                        vm.ClosePreviewModal();
+                        e.Handled = true;
+                    }
+                    else if (e.Key == System.Windows.Input.Key.Left)
+                    {
+                        vm.PreviousPreviewImage();
+                        e.Handled = true;
+                    }
+                    else if (e.Key == System.Windows.Input.Key.Right)
+                    {
+                        vm.NextPreviewImage();
+                        e.Handled = true;
+                    }
                 }
             }
         }
