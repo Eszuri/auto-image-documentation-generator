@@ -1,0 +1,52 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using AutoDocxGenerator.ViewModels;
+
+namespace AutoDocxGenerator
+{
+    public partial class MainWindow : Window
+    {
+        public MainWindow()
+        {
+            InitializeComponent();
+        }
+
+        private void Window_DragOver(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                e.Effects = DragDropEffects.Copy;
+            }
+            else
+            {
+                e.Effects = DragDropEffects.None;
+            }
+            e.Handled = true;
+        }
+
+        private void Window_Drop(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                var paths = e.Data.GetData(DataFormats.FileDrop) as string[];
+                if (paths != null && paths.Length > 0 && DataContext is MainViewModel vm)
+                {
+                    var extensions = new[] { ".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif" };
+                    var imageFiles = paths
+                        .SelectMany(p => Directory.Exists(p)
+                            ? Directory.EnumerateFiles(p, "*.*", SearchOption.TopDirectoryOnly)
+                            : new[] { p })
+                        .Where(f => File.Exists(f) && extensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
+                        .ToList();
+
+                    if (imageFiles.Count > 0)
+                    {
+                        vm.AddImageFiles(imageFiles);
+                    }
+                }
+            }
+        }
+    }
+}

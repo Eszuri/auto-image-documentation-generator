@@ -1,0 +1,31 @@
+## Visual Studio / .NET Core / C# .gitignore
+
+# Build results
+[Bb]in/
+[Ob]j/
+[Lls]og/
+[Ll]ogs/
+obj/*
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# User settings & Local data
+user_settings.json
+*.log
+
+# Visual Studio cache & temporary files
+.vs/
+.idea/
+*.cache
+*.sublime-workspace
+
+# OS Generated Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

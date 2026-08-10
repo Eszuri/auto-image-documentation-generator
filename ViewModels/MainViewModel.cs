@@ -1,0 +1,437 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using AutoDocxGenerator.Models;
+using AutoDocxGenerator.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Win32;
+
+namespace AutoDocxGenerator.ViewModels
+{
+    public partial class MainViewModel : ObservableObject
+    {
+        private readonly IDocxGeneratorService _docxService;
+        private readonly ISettingsService _settingsService;
+        private CancellationTokenSource? _cts;
+        private bool _isInitializing = true;
+
+        public ObservableCollection<ImageItem> ImageList { get; } = new();
+
+        [ObservableProperty]
+        private ImageItem? _selectedImage;
+
+        [ObservableProperty]
+        private double _imageWidthValue = 15.0;
+
+        [ObservableProperty]
+        private int _selectedUnitIndex = 0; // 0 = cm, 1 = inch (")
+
+        [ObservableProperty]
+        private double _sliderMinimum = 0.5;
+
+        [ObservableProperty]
+        private double _sliderMaximum = 20.0;
+
+        [ObservableProperty]
+        private double _sliderTickFrequency = 0.5;
+
+        [ObservableProperty]
+        private string _imageWidthDisplayText = "15.0 cm";
+
+        [ObservableProperty]
+        private int _selectedLayoutIndex = 0; // 0 = Left-to-right wrap, 1 = 1/row centered, 2 = 1/page break
+
+        [ObservableProperty]
+        private int _selectedMarginIndex = 0; // 0 = Standard (2.54 cm), 1 = Narrow (1.27 cm)
+
+        [ObservableProperty]
+        private string _outputPath = string.Empty;
+
+        [ObservableProperty]
+        private bool _isProcessing;
+
+        [ObservableProperty]
+        private int _progressValue;
+
+        [ObservableProperty]
+        private string _statusText = "Siap memasukkan file gambar.";
+
+        public MainViewModel(IDocxGeneratorService docxService, ISettingsService settingsService)
+        {
+            _docxService = docxService;
+            _settingsService = settingsService;
+
+            LoadUserSettings();
+        }
+
+        public MainViewModel() : this(new DocxGeneratorService(), new SettingsService())
+        {
+        }
+
+        private void LoadUserSettings()
+        {
+            try
+            {
+                var settings = _settingsService.LoadSettings();
+                SelectedUnitIndex = settings.UseInches ? 1 : 0;
+                ImageWidthValue = settings.ImageWidthValue > 0 ? settings.ImageWidthValue : (SelectedUnitIndex == 1 ? 5.91 : 15.0);
+                
+                UpdateSliderLimitsAndText();
+
+                SelectedLayoutIndex = Math.Clamp(settings.SelectedLayoutIndex, 0, 2);
+                SelectedMarginIndex = Math.Clamp(settings.SelectedMarginIndex, 0, 4);
+
+                if (!string.IsNullOrWhiteSpace(settings.OutputPath))
+                {
+                    OutputPath = settings.OutputPath;
+                }
+                else
+                {
+                    OutputPath = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                        "Dokumentasi_Gambar.docx");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Failed to load user settings: {ex.Message}");
+            }
+            finally
+            {
+                _isInitializing = false;
+            }
+        }
+
+        private void PersistSettings()
+        {
+            if (_isInitializing) return;
+
+            try
+            {
+                var settings = new UserSettings
+                {
+                    ImageWidthValue = ImageWidthValue,
+                    UseInches = SelectedUnitIndex == 1,
+                    SelectedLayoutIndex = SelectedLayoutIndex,
+                    SelectedMarginIndex = SelectedMarginIndex,
+                    OutputPath = OutputPath
+                };
+
+                _settingsService.SaveSettings(settings);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Failed to save settings: {ex.Message}");
+            }
+        }
+
+        partial void OnSelectedUnitIndexChanged(int oldValue, int newValue)
+        {
+            if (_isInitializing || oldValue == newValue) return;
+
+            if (newValue == 1) // Switched to Inch
+            {
+                ImageWidthValue = Math.Round(ImageWidthValue / 2.54, 2);
+            }
+            else // Switched to Cm
+            {
+                ImageWidthValue = Math.Round(ImageWidthValue * 2.54, 1);
+            }
+
+            UpdateSliderLimitsAndText();
+            PersistSettings();
+        }
+
+        partial void OnImageWidthValueChanged(double value)
+        {
+            UpdateDisplayText();
+            PersistSettings();
+        }
+
+        partial void OnSelectedLayoutIndexChanged(int value) => PersistSettings();
+        partial void OnSelectedMarginIndexChanged(int value) => PersistSettings();
+        partial void OnOutputPathChanged(string value) => PersistSettings();
+
+        private void UpdateSliderLimitsAndText()
+        {
+            if (SelectedUnitIndex == 1) // Inch
+            {
+                SliderMinimum = 0.2;
+                SliderMaximum = 8.0;
+                SliderTickFrequency = 0.1;
+            }
+            else // Cm
+            {
+                SliderMinimum = 0.5;
+                SliderMaximum = 20.0;
+                SliderTickFrequency = 0.5;
+            }
+
+            UpdateDisplayText();
+        }
+
+        private void UpdateDisplayText()
+        {
+            if (SelectedUnitIndex == 1)
+            {
+                ImageWidthDisplayText = $"{ImageWidthValue:F2}\"";
+            }
+            else
+            {
+                ImageWidthDisplayText = $"{ImageWidthValue:F1} cm";
+            }
+        }
+
+        [RelayCommand]
+        private void DecreaseWidth()
+        {
+            double step = SelectedUnitIndex == 1 ? 0.1 : 0.5;
+            double newValue = ImageWidthValue - step;
+            if (SelectedUnitIndex == 1)
+            {
+                newValue = Math.Round(newValue, 2);
+            }
+            else
+            {
+                newValue = Math.Round(newValue, 1);
+            }
+
+            ImageWidthValue = Math.Max(SliderMinimum, newValue);
+        }
+
+        [RelayCommand]
+        private void IncreaseWidth()
+        {
+            double step = SelectedUnitIndex == 1 ? 0.1 : 0.5;
+            double newValue = ImageWidthValue + step;
+            if (SelectedUnitIndex == 1)
+            {
+                newValue = Math.Round(newValue, 2);
+            }
+            else
+            {
+                newValue = Math.Round(newValue, 1);
+            }
+
+            ImageWidthValue = Math.Min(SliderMaximum, newValue);
+        }
+
+        [RelayCommand]
+        private void AddFiles()
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Pilih File Gambar",
+                Filter = "File Gambar (*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif|Semua File (*.*)|*.*",
+                Multiselect = true
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                AddImageFiles(dialog.FileNames);
+            }
+        }
+
+        [RelayCommand]
+        private void AddFolder()
+        {
+            var dialog = new OpenFolderDialog
+            {
+                Title = "Pilih Folder Berisi Gambar"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif"
+                };
+
+                var files = Directory.EnumerateFiles(dialog.FolderName, "*.*", SearchOption.TopDirectoryOnly)
+                    .Where(f => extensions.Contains(Path.GetExtension(f)))
+                    .OrderBy(f => f)
+                    .ToArray();
+
+                AddImageFiles(files);
+            }
+        }
+
+        public void AddImageFiles(IEnumerable<string> filePaths)
+        {
+            int addedCount = 0;
+            foreach (var path in filePaths)
+            {
+                if (File.Exists(path) && !ImageList.Any(i => i.FilePath.Equals(path, StringComparison.OrdinalIgnoreCase)))
+                {
+                    try
+                    {
+                        var item = ImageItem.CreateFromFile(path);
+                        ImageList.Add(item);
+                        addedCount++;
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"Gagal membaca file: {path}. Error: {ex.Message}");
+                    }
+                }
+            }
+
+            StatusText = $"Berhasil menambahkan {addedCount} gambar. Total: {ImageList.Count} gambar.";
+        }
+
+        [RelayCommand]
+        private void RemoveSelected()
+        {
+            if (SelectedImage != null)
+            {
+                int index = ImageList.IndexOf(SelectedImage);
+                ImageList.Remove(SelectedImage);
+
+                if (ImageList.Count > 0)
+                {
+                    SelectedImage = ImageList[Math.Min(index, ImageList.Count - 1)];
+                }
+
+                StatusText = $"Gambar dihapus. Total: {ImageList.Count} gambar.";
+            }
+        }
+
+        [RelayCommand]
+        private void ClearAll()
+        {
+            ImageList.Clear();
+            SelectedImage = null;
+            StatusText = "Daftar gambar dikosongkan.";
+        }
+
+        [RelayCommand]
+        private void MoveUp()
+        {
+            if (SelectedImage == null) return;
+            int idx = ImageList.IndexOf(SelectedImage);
+            if (idx > 0)
+            {
+                var item = SelectedImage;
+                ImageList.RemoveAt(idx);
+                ImageList.Insert(idx - 1, item);
+                SelectedImage = item;
+            }
+        }
+
+        [RelayCommand]
+        private void MoveDown()
+        {
+            if (SelectedImage == null) return;
+            int idx = ImageList.IndexOf(SelectedImage);
+            if (idx >= 0 && idx < ImageList.Count - 1)
+            {
+                var item = SelectedImage;
+                ImageList.RemoveAt(idx);
+                ImageList.Insert(idx + 1, item);
+                SelectedImage = item;
+            }
+        }
+
+        [RelayCommand]
+        private void BrowseOutputPath()
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = "Simpan File Docx",
+                Filter = "Word Document (*.docx)|*.docx",
+                FileName = Path.GetFileName(OutputPath)
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                OutputPath = dialog.FileName;
+            }
+        }
+
+        [RelayCommand]
+        private async Task GenerateDocxAsync()
+        {
+            if (ImageList.Count == 0)
+            {
+                MessageBox.Show("Silakan tambahkan setidaknya 1 file gambar terlebih dahulu.", "Peringatan", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(OutputPath))
+            {
+                MessageBox.Show("Silakan pilih lokasi penyimpanan file .docx.", "Peringatan", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            IsProcessing = true;
+            ProgressValue = 0;
+            StatusText = "Memproses pembuatan file .docx...";
+            _cts = new CancellationTokenSource();
+
+            var progress = new Progress<int>(v => ProgressValue = v);
+
+            try
+            {
+                var layout = (LayoutMode)SelectedLayoutIndex;
+                var margin = (MarginMode)SelectedMarginIndex;
+                bool isInch = SelectedUnitIndex == 1;
+
+                await _docxService.GenerateDocxAsync(
+                    ImageList.ToList(),
+                    OutputPath,
+                    ImageWidthValue,
+                    isInch,
+                    layout,
+                    margin,
+                    progress,
+                    _cts.Token);
+
+                ProgressValue = 100;
+                StatusText = $"Selesai! Berhasil menyimpan file .docx di: {OutputPath}";
+
+                var result = MessageBox.Show(
+                    $"File .docx berhasil dibuat!\nLokasi: {OutputPath}\n\nApakah Anda ingin membuka folder tujuan?",
+                    "Sukses",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Information);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    string folder = Path.GetDirectoryName(OutputPath) ?? string.Empty;
+                    if (Directory.Exists(folder))
+                    {
+                        Process.Start("explorer.exe", $"/select,\"{OutputPath}\"");
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                StatusText = "Proses dibatalkan oleh pengguna.";
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"Terjadi kesalahan: {ex.Message}";
+                MessageBox.Show($"Gagal membuat dokumen Word:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                IsProcessing = false;
+                _cts?.Dispose();
+                _cts = null;
+            }
+        }
+
+        [RelayCommand]
+        private void CancelProcess()
+        {
+            _cts?.Cancel();
+        }
+    }
+}
