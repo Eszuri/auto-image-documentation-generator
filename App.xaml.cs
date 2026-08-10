@@ -16,6 +16,12 @@ namespace AutoDocxGenerator
         {
             base.OnStartup(e);
 
+            DispatcherUnhandledException += (s, args) =>
+            {
+                // Prevent app force close / crash on transient WPF UI exceptions
+                args.Handled = true;
+            };
+
             if (e.Args.Length > 0)
             {
                 // Silent Background Mode with System Tray Icon ONLY (No window shown)

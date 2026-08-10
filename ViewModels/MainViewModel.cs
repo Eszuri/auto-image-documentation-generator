@@ -472,33 +472,54 @@ namespace AutoDocxGenerator.ViewModels
 
         public void StartLiveDrag(ImageItem sourceItem)
         {
-            _dragInitialState = new List<ImageItem>(ImageList);
+            try
+            {
+                if (sourceItem == null) return;
+                _dragInitialState = new List<ImageItem>(ImageList);
+            }
+            catch { }
         }
 
         public void LiveReorderImage(ImageItem sourceItem, int targetIndex)
         {
-            int oldIndex = ImageList.IndexOf(sourceItem);
-            if (oldIndex < 0 || targetIndex < 0 || targetIndex >= ImageList.Count || oldIndex == targetIndex) return;
+            if (sourceItem == null) return;
 
-            ImageList.Move(oldIndex, targetIndex);
-            SelectedImage = sourceItem;
+            try
+            {
+                int oldIndex = ImageList.IndexOf(sourceItem);
+                if (oldIndex < 0 || targetIndex < 0 || targetIndex >= ImageList.Count || oldIndex == targetIndex) return;
+
+                ImageList.Move(oldIndex, targetIndex);
+                SelectedImage = sourceItem;
+            }
+            catch
+            {
+                // Gracefully handle transient collection index shifts during rapid drag
+            }
         }
 
         public void CommitLiveDrag(ImageItem sourceItem)
         {
-            if (_dragInitialState != null)
+            try
             {
-                _undoStack.Push(_dragInitialState);
-                _redoStack.Clear();
-                UpdateUndoRedoState();
-                _dragInitialState = null;
-            }
+                if (_dragInitialState != null)
+                {
+                    _undoStack.Push(_dragInitialState);
+                    _redoStack.Clear();
+                    UpdateUndoRedoState();
+                    _dragInitialState = null;
+                }
 
-            int finalIndex = ImageList.IndexOf(sourceItem);
-            if (finalIndex >= 0)
-            {
-                StatusText = $"Urutan gambar diubah. '{sourceItem.FileName}' dipindahkan ke posisi {finalIndex + 1}.";
+                if (sourceItem != null)
+                {
+                    int finalIndex = ImageList.IndexOf(sourceItem);
+                    if (finalIndex >= 0)
+                    {
+                        StatusText = $"Urutan gambar diubah. '{sourceItem.FileName}' dipindahkan ke posisi {finalIndex + 1}.";
+                    }
+                }
             }
+            catch { }
         }
 
         [RelayCommand]
