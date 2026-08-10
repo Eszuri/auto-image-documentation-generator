@@ -19,6 +19,7 @@ namespace AutoDocxGenerator.ViewModels
     {
         private readonly IDocxGeneratorService _docxService;
         private readonly ISettingsService _settingsService;
+        private readonly IContextMenuService _contextMenuService;
         private CancellationTokenSource? _cts;
         private bool _isInitializing = true;
 
@@ -63,15 +64,25 @@ namespace AutoDocxGenerator.ViewModels
         [ObservableProperty]
         private string _statusText = "Siap memasukkan file gambar.";
 
-        public MainViewModel(IDocxGeneratorService docxService, ISettingsService settingsService)
+        [ObservableProperty]
+        private bool _isContextMenuRegistered;
+
+        [ObservableProperty]
+        private string _contextMenuButtonText = "📌 Aktifkan Context Menu Windows Explorer";
+
+        public MainViewModel(IDocxGeneratorService docxService, ISettingsService settingsService, IContextMenuService contextMenuService)
         {
             _docxService = docxService;
             _settingsService = settingsService;
+            _contextMenuService = contextMenuService;
+
+            IsContextMenuRegistered = _contextMenuService.IsRegistered();
+            UpdateContextMenuButtonText();
 
             LoadUserSettings();
         }
 
-        public MainViewModel() : this(new DocxGeneratorService(), new SettingsService())
+        public MainViewModel() : this(new DocxGeneratorService(), new SettingsService(), new ContextMenuService())
         {
         }
 
@@ -266,8 +277,15 @@ namespace AutoDocxGenerator.ViewModels
         public void AddImageFiles(IEnumerable<string> filePaths)
         {
             int addedCount = 0;
+            string? firstFolder = null;
+
             foreach (var path in filePaths)
             {
+                if (firstFolder == null && File.Exists(path))
+                {
+                    firstFolder = Path.GetDirectoryName(path);
+                }
+
                 if (File.Exists(path) && !ImageList.Any(i => i.FilePath.Equals(path, StringComparison.OrdinalIgnoreCase)))
                 {
                     try
@@ -283,7 +301,52 @@ namespace AutoDocxGenerator.ViewModels
                 }
             }
 
+            if (!string.IsNullOrEmpty(firstFolder))
+            {
+                OutputPath = Path.Combine(firstFolder, "Dokumentasi_Gambar.docx");
+            }
+
             StatusText = $"Berhasil menambahkan {addedCount} gambar. Total: {ImageList.Count} gambar.";
+        }
+
+        private void UpdateContextMenuButtonText()
+        {
+            ContextMenuButtonText = IsContextMenuRegistered 
+                ? "❌ Nonaktifkan Menu Klik-Kanan Windows" 
+                : "📌 Aktifkan Menu Klik-Kanan Windows";
+        }
+
+        [RelayCommand]
+        private void ToggleContextMenu()
+        {
+            if (IsContextMenuRegistered)
+            {
+                if (_contextMenuService.UnregisterContextMenu())
+                {
+                    IsContextMenuRegistered = false;
+                    UpdateContextMenuButtonText();
+                    StatusText = "Menu klik-kanan Windows Explorer berhasil dihapus.";
+                    MessageBox.Show("Menu klik-kanan 'Buat Dokumentasi DOCX' telah dihapus dari Windows Explorer.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    MessageBox.Show("Gagal menghapus menu klik-kanan.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            else
+            {
+                if (_contextMenuService.RegisterContextMenu())
+                {
+                    IsContextMenuRegistered = true;
+                    UpdateContextMenuButtonText();
+                    StatusText = "Menu klik-kanan Windows Explorer berhasil didaftarkan!";
+                    MessageBox.Show("Menu klik-kanan 'Buat Dokumentasi DOCX' berhasil didaftarkan di Windows Explorer!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    MessageBox.Show("Gagal mendaftarkan menu klik-kanan di Windows Explorer.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         [RelayCommand]

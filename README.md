@@ -12,6 +12,7 @@ A high-performance, native Windows C# WPF application designed to automatically 
 ## 🌟 Key Features
 
 * 📥 **Flexible Image Import**:
+  * **Windows Explorer Context Menu**: Right-click single or multiple selected images in Windows Explorer $\rightarrow$ **"📄 Buat Dokumentasi DOCX"** to auto-generate `.docx` documents instantly in the **background** (saved in the exact same folder as the source images).
   * **Drag & Drop**: Drop files or entire folders directly into the app window.
   * **Batch File Selector**: Multi-select images via `OpenFileDialog`.
   * **Folder Scanner**: Scans all supported formats (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.gif`).

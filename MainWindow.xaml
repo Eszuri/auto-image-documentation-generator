@@ -256,6 +256,12 @@
                             </Grid>
                         </Border>
 
+                        <!-- Context Menu Integration Button -->
+                        <Button Content="{Binding ContextMenuButtonText}" 
+                                Command="{Binding ToggleContextMenuCommand}" 
+                                Style="{StaticResource SecondaryButtonStyle}" 
+                                Margin="0,0,0,16" Padding="8,8" HorizontalAlignment="Stretch" FontSize="11" />
+
                         <!-- Action Button -->
                         <Button Content="✨ Buat Dokumen Word (.docx)" 
                                 Command="{Binding GenerateDocxCommand}" 
