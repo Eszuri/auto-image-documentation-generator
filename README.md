@@ -100,11 +100,12 @@ AutoDocxGenerator/
 
 ---
 
-## 🤖 CI/CD & Rilis Otomatis
+## 🤖 CI/CD & Installer Setup Wizard
 
-Proyek ini dilengkapi dengan **GitHub Actions** (`.github/workflows/build-and-release.yml`) untuk otomatisasi:
-- **Verifikasi Build**: Otomatis menguji kompilasi kode C# setiap ada `push` ke branch `main`/`master`.
-- **Rilis Otomatis**: Setiap tag rilis di-push (contoh `v1.0.0`), GitHub Actions akan mengompilasi biner `AutoDocxGenerator.exe`, mengompres menjadi paket ZIP (`AutoDocxGenerator-win-x64.zip`), dan mengunggahnya ke halaman **GitHub Releases** secara otomatis.
+Proyek ini dilengkapi dengan script **Inno Setup** (`installer.iss`) dan **GitHub Actions** (`.github/workflows/build-and-release.yml`) untuk otomatisasi pembentukan installer:
+- **`DokumentasiGambarGenerator-v1.0.0-Setup.exe`**: File Wizard Penginstal Windows resmi yang membuat pintasan Start Menu, Desktop, serta mendaftarkan opsi menu klik-kanan (*Context Menu*) Explorer secara otomatis.
+- **`AutoDocxGenerator-win-x64-Portable.zip`**: Versi Portable tanpa penginstalan.
+- **Rilis Otomatis GitHub**: Setiap kali tag versi (`v1.0.0`) di-push ke repositori, GitHub Actions akan otomatis mengompilasi biner .NET 8, membangun file installer Setup Wizard `.exe`, dan mempublikasikannya ke halaman **GitHub Releases**.
 
 ---
 

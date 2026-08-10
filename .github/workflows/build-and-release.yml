@@ -42,39 +42,50 @@ jobs:
             --self-contained false `
             -o ./publish
 
+      - name: 🛠️ Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: 🏗️ Compile Setup Installer (.exe)
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+
       - name: 📦 Archive Release Binaries
         shell: pwsh
         run: |
-          Compress-Archive -Path ./publish/* -DestinationPath ./AutoDocxGenerator-win-x64.zip
+          Compress-Archive -Path ./publish/* -DestinationPath ./AutoDocxGenerator-win-x64-Portable.zip
 
-      - name: 📤 Upload Build Artifact (Actions)
+      - name: 📤 Upload Build Artifacts (Actions)
         uses: actions/upload-artifact@v4
         with:
-          name: AutoDocxGenerator-win-x64
-          path: ./AutoDocxGenerator-win-x64.zip
+          name: DokumentasiGambarGenerator-Release
+          path: |
+            ./setup_output/DokumentasiGambarGenerator-v1.0.0-Setup.exe
+            ./AutoDocxGenerator-win-x64-Portable.zip
           retention-days: 7
 
       - name: 🏷️ Create GitHub Release & Upload Asset
         if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          files: ./AutoDocxGenerator-win-x64.zip
+          files: |
+            ./setup_output/DokumentasiGambarGenerator-v1.0.0-Setup.exe
+            ./AutoDocxGenerator-win-x64-Portable.zip
           name: Release ${{ github.ref_name }}
           body: |
             ## 📄 Release Dokumentasi Gambar Auto Generator (${{ github.ref_name }})
 
             Aplikasi desktop native Windows (.NET 8.0 WPF) untuk otomatisasi kompilasi dan tata letak gambar ke dokumen Word (`.docx`).
 
-            ### 🌟 Fitur Utama:
-            - **Windows Explorer Context Menu**: Klik-kanan file gambar $\rightarrow$ **"📄 Buat Dokumentasi DOCX"** langsung di latar belakang (*background process* via System Tray Icon).
-            - **Mode Acuan Dimensi (Width / Height)**: Mengatur acuan ukuran gambar berdasarkan lebar atau tinggi tanpa distorsi aspek rasio.
-            - **Presisi Fisik DPI (DPI Compensation Engine)**: Menghasilkan ukuran fisik gambar yang tepat di MS Word.
-            - **Tanpa Penginstalan MS Word**: Berjalan berbasis OpenXML API.
+            ### 📦 Pilihan Unduhan:
+            - **`DokumentasiGambarGenerator-v1.0.0-Setup.exe`** ⭐ *(Disarankan)*: File Installer Setup Wizard resmi Windows (Otomatis membuat pintasan Start Menu, Desktop, dan pendaftaran Context Menu).
+            - **`AutoDocxGenerator-win-x64-Portable.zip`**: Versi Portable (ekstrak dan langsung jalankan tanpa penginstalan).
 
-            ### 📦 Petunjuk Penggunaan:
-            1. Unduh dan ekstrak `AutoDocxGenerator-win-x64.zip`.
-            2. Pastikan [.NET 8.0 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) terinstal di Windows Anda.
-            3. Jalankan `AutoDocxGenerator.exe`.
+            ### 🌟 Fitur Utama:
+            - **Windows Explorer Context Menu**: Klik-kanan file gambar $\rightarrow$ **"📄 Buat Dokumentasi DOCX"** di latar belakang (*silent background process*).
+            - **Fitur Live Grab & Drop**: Penggeseran urutan gambar langsung beranimasi di waktu nyata (*real-time preview*).
+            - **Modal Zoom Fullscreen**: Double-klik thumbnail untuk pratinjau gambar resolusi penuh.
+            - **Sistem Undo & Redo**: `Ctrl + Z` / `Ctrl + Y` untuk riwayat tindakan.
+
           draft: false
           prerelease: false
         env:
