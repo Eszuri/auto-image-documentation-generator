@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using AutoDocxGenerator.ViewModels;
+using DragDrop = System.Windows.DragDrop;
+using DragDropEffects = System.Windows.DragDropEffects;
 
 namespace AutoDocxGenerator
 {
@@ -80,6 +82,86 @@ namespace AutoDocxGenerator
                     }
                 }
             }
+        }
+
+        private System.Windows.Point _dragStartPoint;
+
+        private void ListView_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            _dragStartPoint = e.GetPosition(null);
+        }
+
+        private void ListView_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+            if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+            {
+                System.Windows.Point mousePos = e.GetPosition(null);
+                System.Windows.Vector diff = _dragStartPoint - mousePos;
+
+                if (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
+                    Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance)
+                {
+                    var item = FindAncestor<System.Windows.Controls.ListViewItem>((DependencyObject)e.OriginalSource);
+
+                    if (item != null && item.DataContext is AutoDocxGenerator.Models.ImageItem imageItem)
+                    {
+                        DragDrop.DoDragDrop(item, imageItem, DragDropEffects.Move);
+                    }
+                }
+            }
+        }
+
+        private void ListView_DragOver(object sender, System.Windows.DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(typeof(AutoDocxGenerator.Models.ImageItem)))
+            {
+                e.Effects = System.Windows.DragDropEffects.Move;
+                e.Handled = true;
+            }
+            else if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop))
+            {
+                e.Effects = System.Windows.DragDropEffects.Copy;
+                e.Handled = true;
+            }
+        }
+
+        private void ListView_Drop(object sender, System.Windows.DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(typeof(AutoDocxGenerator.Models.ImageItem)))
+            {
+                var sourceItem = e.Data.GetData(typeof(AutoDocxGenerator.Models.ImageItem)) as AutoDocxGenerator.Models.ImageItem;
+                if (sourceItem != null && DataContext is MainViewModel vm)
+                {
+                    var targetItem = FindAncestor<System.Windows.Controls.ListViewItem>((DependencyObject)e.OriginalSource);
+                    if (targetItem != null && targetItem.DataContext is AutoDocxGenerator.Models.ImageItem destinationItem)
+                    {
+                        int targetIndex = vm.ImageList.IndexOf(destinationItem);
+                        vm.ReorderImage(sourceItem, targetIndex);
+                    }
+                    else if (vm.ImageList.Count > 0)
+                    {
+                        vm.ReorderImage(sourceItem, vm.ImageList.Count - 1);
+                    }
+                    e.Handled = true;
+                }
+            }
+            else if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop))
+            {
+                Window_Drop(sender, e);
+            }
+        }
+
+        private static T? FindAncestor<T>(DependencyObject current) where T : DependencyObject
+        {
+            while (current != null)
+            {
+                if (current is T ancestor)
+                {
+                    return ancestor;
+                }
+                current = System.Windows.Media.VisualTreeHelper.GetParent(current);
+            }
+            return null;
         }
     }
 }

@@ -32,6 +32,9 @@ Aplikasi desktop native Windows C# WPF berkinerja tinggi yang dirancang untuk me
 * ↩️ **Sistem Undo & Redo (Riwayat Tindakan)**:
   * Tombol **`↩ Undo`** (`Ctrl + Z`) untuk membatalkan penambahan, penghapusan, pengosongan, atau pengubahan posisi urutan gambar.
   * Tombol **`↪ Redo`** (`Ctrl + Y` / `Ctrl + Shift + Z`) untuk mengulangi tindakan yang sebelumnya dibatalkan.
+* ✋ **Fitur Grab & Drop (Geser & Lepas Urutan Gambar)**:
+  * Klik, tahan (*grab*), dan geser (*drag*) kartu thumbnail gambar ke posisi yang diinginkan di dalam daftar untuk mengubah urutan penyusunan secara interaktif (fungsi sama seperti tombol Naik/Turun).
+  * Terintegrasi penuh dengan sistem riwayat **Undo & Redo**.
 * 📐 **Modus Tata Letak Pintar**:
   * **Kiri ke Kanan (Alur Otomatis)** *(Default)*: Gambar mengalir berdampingan dari kiri ke kanan, dan otomatis pindah ke baris bawah saat menyentuh batas margin kanan.
   * **1 Gambar per Baris (Rata Tengah)**: Tata letak terpusat di tengah dengan satu gambar per baris.

@@ -468,6 +468,19 @@ namespace AutoDocxGenerator.ViewModels
             }
         }
 
+        public void ReorderImage(ImageItem sourceItem, int targetIndex)
+        {
+            int oldIndex = ImageList.IndexOf(sourceItem);
+            if (oldIndex < 0 || targetIndex < 0 || targetIndex >= ImageList.Count || oldIndex == targetIndex) return;
+
+            SaveStateForUndo();
+            ImageList.RemoveAt(oldIndex);
+            ImageList.Insert(targetIndex, sourceItem);
+            SelectedImage = sourceItem;
+
+            StatusText = $"Urutan gambar diubah. '{sourceItem.FileName}' dipindahkan ke posisi {targetIndex + 1}.";
+        }
+
         [RelayCommand]
         private void BrowseOutputPath()
         {

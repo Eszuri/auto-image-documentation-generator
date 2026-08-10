@@ -177,7 +177,12 @@
                         <ListView ItemsSource="{Binding ImageList}" 
                                   SelectedItem="{Binding SelectedImage}"
                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                  BorderThickness="0" Background="Transparent" Padding="8">
+                                  BorderThickness="0" Background="Transparent" Padding="8"
+                                  AllowDrop="True"
+                                  PreviewMouseLeftButtonDown="ListView_PreviewMouseLeftButtonDown"
+                                  MouseMove="ListView_MouseMove"
+                                  DragOver="ListView_DragOver"
+                                  Drop="ListView_Drop">
                             <ListView.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel Width="{Binding RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}, Path=ActualWidth}" />
@@ -186,7 +191,7 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Border Width="155" Height="165" Margin="5" Background="#F8FAFC" CornerRadius="8" BorderBrush="#E2E8F0" BorderThickness="1"
-                                            Cursor="Hand" ToolTip="Double-klik untuk memperbesar (Zoom) | Klik untuk memilih">
+                                            Cursor="Hand" ToolTip="Geser &amp; lepas (Drag &amp; Drop) untuk mengubah urutan | Double-klik untuk zoom | Klik untuk memilih">
                                         <Border.InputBindings>
                                             <MouseBinding MouseAction="LeftDoubleClick" 
                                                           Command="{Binding DataContext.OpenPreviewModalCommand, RelativeSource={RelativeSource AncestorType=ListView}}" 
