@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:AutoDocxGenerator.ViewModels"
         mc:Ignorable="d"
-        Title="Auto Image to DOCX Generator" Height="720" Width="1120"
+        Title="Dokumentasi Gambar Generator" Height="720" Width="1120"
         MinHeight="640" MinWidth="920"
         Icon="app_icon.png"
         WindowStartupLocation="CenterScreen"
@@ -95,7 +95,7 @@
         <Border Grid.Row="0" Background="#0F172A" Padding="24,16">
             <Grid>
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="📄 Auto Image to DOCX Generator" 
+                    <TextBlock Text="📄 Dokumentasi Gambar Generator" 
                                Foreground="White" FontSize="19" FontWeight="Bold" />
                     <TextBlock Text="Konversi &amp; tata letak banyak gambar ke dokumen Microsoft Word secara otomatis" 
                                Foreground="#94A3B8" FontSize="12" Margin="0,3,0,0" />

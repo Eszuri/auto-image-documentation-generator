@@ -7,6 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>app_icon.ico</ApplicationIcon>
+    <Title>Dokumentasi Gambar Generator</Title>
+    <Product>Dokumentasi Gambar Generator</Product>
   </PropertyGroup>
 
   <ItemGroup>
