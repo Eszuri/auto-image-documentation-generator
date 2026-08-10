@@ -85,6 +85,7 @@ namespace AutoDocxGenerator
         }
 
         private System.Windows.Point _dragStartPoint;
+        private AutoDocxGenerator.Models.ImageItem? _draggedItem;
 
         private void ListView_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
@@ -93,7 +94,7 @@ namespace AutoDocxGenerator
 
         private void ListView_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
         {
-            if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+            if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && _draggedItem == null)
             {
                 System.Windows.Point mousePos = e.GetPosition(null);
                 System.Windows.Vector diff = _dragStartPoint - mousePos;
@@ -105,7 +106,15 @@ namespace AutoDocxGenerator
 
                     if (item != null && item.DataContext is AutoDocxGenerator.Models.ImageItem imageItem)
                     {
+                        _draggedItem = imageItem;
+                        if (DataContext is MainViewModel vm)
+                        {
+                            vm.StartLiveDrag(imageItem);
+                        }
+                        
                         DragDrop.DoDragDrop(item, imageItem, DragDropEffects.Move);
+                        
+                        _draggedItem = null;
                     }
                 }
             }
@@ -117,6 +126,20 @@ namespace AutoDocxGenerator
             {
                 e.Effects = System.Windows.DragDropEffects.Move;
                 e.Handled = true;
+
+                // Live Real-time reordering as the mouse hovers over other cards!
+                if (_draggedItem != null && DataContext is MainViewModel vm)
+                {
+                    var targetItem = FindAncestor<System.Windows.Controls.ListViewItem>((DependencyObject)e.OriginalSource);
+                    if (targetItem != null && targetItem.DataContext is AutoDocxGenerator.Models.ImageItem destinationItem && destinationItem != _draggedItem)
+                    {
+                        int targetIndex = vm.ImageList.IndexOf(destinationItem);
+                        if (targetIndex >= 0)
+                        {
+                            vm.LiveReorderImage(_draggedItem, targetIndex);
+                        }
+                    }
+                }
             }
             else if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop))
             {
@@ -136,18 +159,46 @@ namespace AutoDocxGenerator
                     if (targetItem != null && targetItem.DataContext is AutoDocxGenerator.Models.ImageItem destinationItem)
                     {
                         int targetIndex = vm.ImageList.IndexOf(destinationItem);
-                        vm.ReorderImage(sourceItem, targetIndex);
+                        vm.LiveReorderImage(sourceItem, targetIndex);
                     }
-                    else if (vm.ImageList.Count > 0)
-                    {
-                        vm.ReorderImage(sourceItem, vm.ImageList.Count - 1);
-                    }
+                    vm.CommitLiveDrag(sourceItem);
                     e.Handled = true;
                 }
             }
             else if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop))
             {
                 Window_Drop(sender, e);
+            }
+        }
+
+        private void Container_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (DataContext is MainViewModel vm && vm.SelectedImage != null)
+            {
+                var originalSource = e.OriginalSource as DependencyObject;
+                if (originalSource != null)
+                {
+                    // If clicked inside an Image Item Card -> keep selection
+                    var clickedListViewItem = FindAncestor<System.Windows.Controls.ListViewItem>(originalSource);
+                    if (clickedListViewItem != null)
+                    {
+                        return;
+                    }
+
+                    // If clicked inside interactive controls (Buttons, ComboBox, Slider, TextBox) -> keep selection
+                    var clickedButton = FindAncestor<System.Windows.Controls.Button>(originalSource);
+                    var clickedComboBox = FindAncestor<System.Windows.Controls.ComboBox>(originalSource);
+                    var clickedSlider = FindAncestor<System.Windows.Controls.Slider>(originalSource);
+                    var clickedTextBox = FindAncestor<System.Windows.Controls.TextBox>(originalSource);
+
+                    if (clickedButton != null || clickedComboBox != null || clickedSlider != null || clickedTextBox != null)
+                    {
+                        return;
+                    }
+
+                    // Clicked outside cards and controls -> unselect image!
+                    vm.SelectedImage = null;
+                }
             }
         }
 

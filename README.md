@@ -22,6 +22,9 @@ Aplikasi desktop native Windows C# WPF berkinerja tinggi yang dirancang untuk me
   * **Klik Sekali**: Memilih gambar pada daftar.
   * **Double-Klik**: Membuka antarmuka pratinjau resolusi penuh (*Fullscreen Modal Zoom Overlay*).
   * Dilengkapi informasi detail gambar (dimensi piksel, ukuran file, posisi urutan gambar) serta tombol navigasi Gambar Sebelumnya (`◀`), Gambar Selanjutnya (`▶`), atau tombol penutup (`✕` / tombol `Esc`).
+* 🎯 **Pembatalan Pilihan Cerdas (Smart Unselect Outside Click)**:
+  * Mengeklik latar belakang kosong di luar kartu gambar akan membatalkan pilihan gambar (*unselect*).
+  * Mengeklik tombol-tombol kontrol (**Naik**, **Turun**, **Hapus**, **Undo**, **Redo**, dll.) **TIDAK** akan membatalkan pilihan gambar, sehingga fungsi tombol dapat langsung dieksekusi pada gambar terpilih.
 * ⌨️ **Dukungan Pintasan Keyboard (Shortcuts System)**:
   * `Ctrl + O`: Tambah File Gambar | `Ctrl + F`: Tambah Folder Gambar.
   * `Ctrl + Z`: Undo (Batal Tindakan) | `Ctrl + Y`: Redo (Ulangi Tindakan).
@@ -32,9 +35,14 @@ Aplikasi desktop native Windows C# WPF berkinerja tinggi yang dirancang untuk me
 * ↩️ **Sistem Undo & Redo (Riwayat Tindakan)**:
   * Tombol **`↩ Undo`** (`Ctrl + Z`) untuk membatalkan penambahan, penghapusan, pengosongan, atau pengubahan posisi urutan gambar.
   * Tombol **`↪ Redo`** (`Ctrl + Y` / `Ctrl + Shift + Z`) untuk mengulangi tindakan yang sebelumnya dibatalkan.
-* ✋ **Fitur Grab & Drop (Geser & Lepas Urutan Gambar)**:
-  * Klik, tahan (*grab*), dan geser (*drag*) kartu thumbnail gambar ke posisi yang diinginkan di dalam daftar untuk mengubah urutan penyusunan secara interaktif (fungsi sama seperti tombol Naik/Turun).
-  * Terintegrasi penuh dengan sistem riwayat **Undo & Redo**.
+* ✋ **Fitur Grab & Drop Interaktif Real-Time (Live Drag Reordering)**:
+  * Klik, tahan (*grab*), dan geser (*drag*) kartu thumbnail gambar. Gambar-gambar lain di dalam daftar akan **bergeser secara otomatis dan halus di waktu nyata (real-time)** mengikuti gerakan kursor tanpa perlu menunggu tombol mouse dilepas (*drop*).
+  * Pengguna dapat melihat animasi pratinjau posisi susunan baru secara instan sebelum melakukan konfirmasi *drop*.
+  * Terintegrasi penuh dengan sistem riwayat **Undo & Redo** (`Ctrl + Z` / `Ctrl + Y`).
+* ✨ **Animasi Mikro Interaktif (Rich Micro-Animations & Dynamic Styling)**:
+  * **Hover Lift & Scale**: Kartu gambar terangkat (`TranslateY = -4px`), membesar halus, serta berganti warna garis tepi secara alami saat kursor melintas (*hover*).
+  * **Pancaran Bayangan (Glowing Drop Shadow)**: Efek bayangan berpendar pada tombol aksi utama dan dialog modal.
+  * **Umpan Balik Tekan (Tactile Button Scale)**: Umpan balik visual saat tombol ditekan (*press effect*) yang memberikan kesan aplikasi yang sangat responsif, modern, dan premium.
 * 📐 **Modus Tata Letak Pintar**:
   * **Kiri ke Kanan (Alur Otomatis)** *(Default)*: Gambar mengalir berdampingan dari kiri ke kanan, dan otomatis pindah ke baris bawah saat menyentuh batas margin kanan.
   * **1 Gambar per Baris (Rata Tengah)**: Tata letak terpusat di tengah dengan satu gambar per baris.

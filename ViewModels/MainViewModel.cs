@@ -468,17 +468,37 @@ namespace AutoDocxGenerator.ViewModels
             }
         }
 
-        public void ReorderImage(ImageItem sourceItem, int targetIndex)
+        private List<ImageItem>? _dragInitialState;
+
+        public void StartLiveDrag(ImageItem sourceItem)
+        {
+            _dragInitialState = new List<ImageItem>(ImageList);
+        }
+
+        public void LiveReorderImage(ImageItem sourceItem, int targetIndex)
         {
             int oldIndex = ImageList.IndexOf(sourceItem);
             if (oldIndex < 0 || targetIndex < 0 || targetIndex >= ImageList.Count || oldIndex == targetIndex) return;
 
-            SaveStateForUndo();
-            ImageList.RemoveAt(oldIndex);
-            ImageList.Insert(targetIndex, sourceItem);
+            ImageList.Move(oldIndex, targetIndex);
             SelectedImage = sourceItem;
+        }
 
-            StatusText = $"Urutan gambar diubah. '{sourceItem.FileName}' dipindahkan ke posisi {targetIndex + 1}.";
+        public void CommitLiveDrag(ImageItem sourceItem)
+        {
+            if (_dragInitialState != null)
+            {
+                _undoStack.Push(_dragInitialState);
+                _redoStack.Clear();
+                UpdateUndoRedoState();
+                _dragInitialState = null;
+            }
+
+            int finalIndex = ImageList.IndexOf(sourceItem);
+            if (finalIndex >= 0)
+            {
+                StatusText = $"Urutan gambar diubah. '{sourceItem.FileName}' dipindahkan ke posisi {finalIndex + 1}.";
+            }
         }
 
         [RelayCommand]
