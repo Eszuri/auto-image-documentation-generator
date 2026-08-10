@@ -1,100 +1,115 @@
-# 📄 Dokumentasi Gambar Generator
+# 📄 Dokumentasi Gambar Generator v1.0.0
 
+[![Version 1.0.0](https://img.shields.io/badge/Versi-1.0.0-007ACC?style=for-the-badge&logo=visualstudio)](README.md)
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
-[![WPF](https://img.shields.io/badge/UI-WPF-0078D4?style=for-the-badge&logo=windows)](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/)
+[![WPF](https://img.shields.io/badge/Tampilan-WPF-0078D4?style=for-the-badge&logo=windows)](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/)
 [![OpenXML](https://img.shields.io/badge/Engine-OpenXML_SDK_v3-008080?style=for-the-badge)](https://github.com/dotnet/Open-XML-SDK)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions)](https://github.com/features/actions)
+[![Lisensi: MIT](https://img.shields.io/badge/Lisensi-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-A high-performance, native Windows C# WPF application designed to automatically compile and format large batches of images (photos, screenshots, report documentations) into Microsoft Word (`.docx`) documents with uniform width and precision layout.
+Aplikasi desktop native Windows C# WPF berkinerja tinggi yang dirancang untuk menyusun dan menata tata letak banyak gambar (foto, tangkapan layar, dokumentasi laporan) secara otomatis ke dalam dokumen Microsoft Word (`.docx`) dengan ukuran dan presisi fisik yang presisi.
 
 ---
 
-## 🌟 Key Features
+## 🌟 Fitur Utama
 
-* 📥 **Flexible Image Import**:
-  * **Windows Explorer Context Menu**: Right-click single or multiple selected images in Windows Explorer $\rightarrow$ **"📄 Buat Dokumentasi DOCX"** to auto-generate `.docx` documents instantly in the **background** (saved in the exact same folder as the source images).
-  * **Drag & Drop**: Drop files or entire folders directly into the app window.
-  * **Batch File Selector**: Multi-select images via `OpenFileDialog`.
-  * **Folder Scanner**: Scans all supported formats (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.gif`).
-* 📐 **Smart Layout Modes**:
-  * **Left to Right (Auto-Wrap)** *(Default)*: Images flow continuously from left to right, automatically wrapping down to the next row when reaching the right page margin.
-  * **Single Column (Centered)**: Centered layout with one image per line.
-  * **Page Break**: Inserts a new page break after every single image.
-* 📏 **Precise Dimension & Unit Control (Width & Height)**:
-  * Select target **Dimension Mode**: **Based on Width (Lebar)** or **Based on Height (Tinggi)**. Automatically calculates proportional dimension to preserve image aspect ratio without stretching.
-  * Toggle units between **Centimeters (`cm`)** and **Inches (`"`)**.
-  * Adjust dimensions via interactive Slider or **`➕` / `➖` Buttons** (step size: `0.5 cm` or `0.1"`).
-  * Auto-converts values seamlessly when switching units.
-* 🎯 **DPI Compensation Engine**:
-  * Reads native image DPI metadata (72 DPI, 96 DPI, 300 DPI, etc.) and performs automatic OpenXML EMU scaling compensation.
-  * Ensures that a **2.5"** or **15 cm** setting in the app outputs to the **exact physical dimension** inside Microsoft Word without distortion.
-* 📄 **Complete Margin Presets**:
+* 📥 **Impor Gambar Fleksibel**:
+  * **Menu Klik-Kanan Windows Explorer (Context Menu)**: Klik-kanan pada satu atau beberapa gambar di Windows Explorer $\rightarrow$ **"📄 Buat Dokumentasi DOCX"** untuk membuat dokumen `.docx` secara otomatis di **latar belakang** (*silent background process* via System Tray Icon), dan tersimpan otomatis di folder gambar yang sama.
+  * **Tarik & Lepas (Drag & Drop)**: Tarik file atau seluruh folder gambar langsung ke jendela aplikasi.
+  * **Pemilih File Massal**: Pilih banyak file gambar sekaligus menggunakan dialog penelusuran.
+  * **Pemindai Folder**: Memindai semua format yang didukung (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.gif`).
+* 📐 **Modus Tata Letak Pintar**:
+  * **Kiri ke Kanan (Alur Otomatis)** *(Default)*: Gambar mengalir berdampingan dari kiri ke kanan, dan otomatis pindah ke baris bawah saat menyentuh batas margin kanan.
+  * **1 Gambar per Baris (Rata Tengah)**: Tata letak terpusat di tengah dengan satu gambar per baris.
+  * **1 Gambar per Halaman (Ganti Halaman)**: Menyisipkan pemisah halaman (*page break*) setelah setiap gambar.
+* 📏 **Pengaturan Dimensi & Satuan Presisi (Lebar & Tinggi)**:
+  * **Mode Acuan Ukuran**: Pilih acuan **Berdasarkan Lebar** atau **Berdasarkan Tinggi**. Menghitung dimensi pasangan secara proporsional untuk menjaga rasio aspek gambar tanpa distorsi.
+  * Beralih satuan antara **Centimeter (`cm`)** dan **Inci (`"`)**.
+  * Sesuaikan ukuran via *Slider* interaktif atau **Tombol `➕` / `➖`** (ukuran langkah: `0.5 cm` atau `0.1"`).
+  * Konversi nilai otomatis saat mengganti satuan unit.
+* 🎯 **Mesin Kompensasi DPI (DPI Compensation Engine)**:
+  * Membaca metadata DPI asli gambar (72 DPI, 96 DPI, 300 DPI, dll.) dan melakukan kompensasi skala OpenXML EMU otomatis.
+  * Memastikan ukuran fisik **15 cm** atau **2.5"** di aplikasi tampil tepat sesuai ukuran fisik sebenarnya di Microsoft Word.
+* 📄 **Preset Margin Lengkap**:
   * **Normal**: `2.54 cm` (1")
-  * **Narrow**: `1.27 cm` (0.5")
-  * **Moderate**: `Top/Bottom 2.54 cm`, `Left/Right 1.91 cm` (0.75")
-  * **Wide**: `Top/Bottom 2.54 cm`, `Left/Right 5.08 cm` (2")
-  * **Zero**: `0 cm` (Full-bleed images)
-* 💾 **Session Persistence**:
-  * Automatically saves user settings (width, unit, layout, margins, output path) to `%APPDATA%\AutoDocxGenerator\user_settings.json`.
-* ⚡ **High Performance & Low Memory**:
-  * Uses `BitmapDecoder` thumbnail decoding to keep RAM consumption minimal even when handling hundreds of high-resolution images.
-  * OpenXML SDK generates documents directly without requiring Microsoft Word installed.
+  * **Sempit**: `1.27 cm` (0.5")
+  * **Sedang**: `Atas/Bawah 2.54 cm`, `Kiri/Kanan 1.91 cm` (0.75")
+  * **Lebar**: `Atas/Bawah 2.54 cm`, `Kiri/Kanan 5.08 cm` (2")
+  * **Tanpa Margin**: `0 cm` (Gambar penuh)
+* 💾 **Persistensi Sesi Pengguna**:
+  * Menyimpan konfigurasi pengguna (dimensi, acuan ukuran, unit, tata letak, margin, jalur simpan) secara otomatis ke `%APPDATA%\AutoDocxGenerator\user_settings.json`.
+* ⚡ **Performa Tinggi & Hemat Memori**:
+  * Menggunakan dekoder thumbnail `BitmapDecoder` berukuran rendah untuk menjaga konsumsi RAM tetap minim meskipun mengolah ratusan gambar beresolusi tinggi.
+  * Pembuatan dokumen dilakukan langsung melalui OpenXML SDK tanpa memerlukan Microsoft Word terinstal.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## 🛠️ Teknologi & Arsitektur
 
 * **Framework**: .NET 8.0 (WPF / C#)
-* **Architecture**: MVVM Pattern (CommunityToolkit.Mvvm)
-* **Word Processing**: DocumentFormat.OpenXml v3.5
-* **Target OS**: Windows 10 / 11 (x64)
+* **Pola Arsitektur**: Pola MVVM (`CommunityToolkit.Mvvm`)
+* **Pengolah Dokumen**: `DocumentFormat.OpenXml` v3.5
+* **Target Sistem Operasi**: Windows 10 / 11 (x64)
 
 ```
 AutoDocxGenerator/
 ├── Models/
-│   └── ImageItem.cs           # Image metadata & preview thumbnail model
+│   └── ImageItem.cs           # Model metadata gambar & thumbnail ringan
 ├── Services/
+│   ├── ContextMenuService.cs  # Layanan registrasi menu klik-kanan Windows Registry (HKCU)
+│   ├── SingleInstanceService.cs # Pengumpul batch multi-select file via Named Pipe IPC
+│   ├── TrayNotificationService.cs # Layanan notifikasi System Tray Icon & Balloon Tip
 │   ├── IDocxGeneratorService.cs
-│   ├── DocxGeneratorService.cs# OpenXML DOCX generator & DPI scaling engine
-│   └── SettingsService.cs     # JSON session persistence service
+│   ├── DocxGeneratorService.cs# Mesin pembuat DOCX & kompensasi DPI OpenXML
+│   └── SettingsService.cs     # Layanan simpan preferensi JSON
 ├── ViewModels/
-│   └── MainViewModel.cs        # Main UI Controller & Async commands
+│   └── MainViewModel.cs        # Pengendali UI utama & perintah asinkron
 ├── Views/
-│   ├── MainWindow.xaml        # Modern WPF layout & responsive UI
-│   └── MainWindow.xaml.cs     # Drag-and-drop window handlers
-├── app_icon.ico               # Win32 PE executable icon
-└── app_icon.png               # WPF Window resource icon
+│   ├── MainWindow.xaml        # Tata letak WPF & antarmuka responsif
+│   └── MainWindow.xaml.cs     # Pengelola event Drag-and-Drop window
+├── .github/workflows/
+│   └── build-and-release.yml  # Workflow CI/CD kompilasi & rilis otomatis GitHub Actions
+├── app_icon.ico               # Icon biner aplikasi Win32
+└── app_icon.png               # Icon sumber jendela WPF
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🤖 CI/CD & Rilis Otomatis
 
-### Prerequisites
-* [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or higher.
+Proyek ini dilengkapi dengan **GitHub Actions** (`.github/workflows/build-and-release.yml`) untuk otomatisasi:
+- **Verifikasi Build**: Otomatis menguji kompilasi kode C# setiap ada `push` ke branch `main`/`master`.
+- **Rilis Otomatis**: Setiap tag rilis di-push (contoh `v1.0.0`), GitHub Actions akan mengompilasi biner `AutoDocxGenerator.exe`, mengompres menjadi paket ZIP (`AutoDocxGenerator-win-x64.zip`), dan mengunggahnya ke halaman **GitHub Releases** secara otomatis.
 
-### Building & Running
+---
 
-1. Clone the repository:
+## 🚀 Memulai Aplikasi
+
+### Prasyarat
+* [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) atau versi lebih baru.
+
+### Kompilasi & Jalankan
+
+1. Clone repositori:
    ```bash
-   git clone https://github.com/your-username/auto-image-documentation-generator.git
-   cd auto-image-documentation-generator/AutoDocxGenerator
+   git clone https://github.com/username-anda/auto-image-documentation-generator.git
+   cd auto-image-documentation-generator
    ```
 
-2. Build and run in Debug mode:
+2. Jalankan dalam mode Debug:
    ```bash
    dotnet run
    ```
 
-3. Publish Release build:
+3. Publikasikan rilis Release:
    ```bash
    dotnet build -c Release
    ```
-   The executable binary will be generated at:
+   File eksekusi binary akan dihasilkan di lokasi:
    `bin/Release/net8.0-windows/AutoDocxGenerator.exe`
 
 ---
 
-## 📄 License
+## 📄 Lisensi
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Proyek ini dilisensikan di bawah Lisensi MIT - lihat file [LICENSE](LICENSE) untuk detail selengkapnya.

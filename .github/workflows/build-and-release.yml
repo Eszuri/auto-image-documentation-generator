@@ -1,0 +1,81 @@
+name: 🚀 Build and Release AutoDocxGenerator
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*.*.*'
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build & Package Release
+    runs-on: windows-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: 📦 Restore Dependencies
+        run: dotnet restore AutoDocxGenerator.csproj
+
+      - name: ⚙️ Build Project (Release)
+        run: dotnet build AutoDocxGenerator.csproj -c Release --no-restore
+
+      - name: 🚀 Publish Executable (win-x64)
+        run: |
+          dotnet publish AutoDocxGenerator.csproj `
+            -c Release `
+            -r win-x64 `
+            --no-restore `
+            --self-contained false `
+            -o ./publish
+
+      - name: 📦 Archive Release Binaries
+        shell: pwsh
+        run: |
+          Compress-Archive -Path ./publish/* -DestinationPath ./AutoDocxGenerator-win-x64.zip
+
+      - name: 📤 Upload Build Artifact (Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoDocxGenerator-win-x64
+          path: ./AutoDocxGenerator-win-x64.zip
+          retention-days: 7
+
+      - name: 🏷️ Create GitHub Release & Upload Asset
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./AutoDocxGenerator-win-x64.zip
+          name: Release ${{ github.ref_name }}
+          body: |
+            ## 📄 Release Dokumentasi Gambar Auto Generator (${{ github.ref_name }})
+
+            Aplikasi desktop native Windows (.NET 8.0 WPF) untuk otomatisasi kompilasi dan tata letak gambar ke dokumen Word (`.docx`).
+
+            ### 🌟 Fitur Utama:
+            - **Windows Explorer Context Menu**: Klik-kanan file gambar $\rightarrow$ **"📄 Buat Dokumentasi DOCX"** langsung di latar belakang (*background process* via System Tray Icon).
+            - **Mode Acuan Dimensi (Width / Height)**: Mengatur acuan ukuran gambar berdasarkan lebar atau tinggi tanpa distorsi aspek rasio.
+            - **Presisi Fisik DPI (DPI Compensation Engine)**: Menghasilkan ukuran fisik gambar yang tepat di MS Word.
+            - **Tanpa Penginstalan MS Word**: Berjalan berbasis OpenXML API.
+
+            ### 📦 Petunjuk Penggunaan:
+            1. Unduh dan ekstrak `AutoDocxGenerator-win-x64.zip`.
+            2. Pastikan [.NET 8.0 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) terinstal di Windows Anda.
+            3. Jalankan `AutoDocxGenerator.exe`.
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

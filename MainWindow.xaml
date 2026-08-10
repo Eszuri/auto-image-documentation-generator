@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:AutoDocxGenerator.ViewModels"
         mc:Ignorable="d"
-        Title="Dokumentasi Gambar Generator" Height="720" Width="1120"
+        Title="Dokumentasi Gambar Generator v1.0.0" Height="720" Width="1120"
         MinHeight="640" MinWidth="920"
         Icon="app_icon.png"
         WindowStartupLocation="CenterScreen"
@@ -95,7 +95,7 @@
         <Border Grid.Row="0" Background="#0F172A" Padding="24,16">
             <Grid>
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="📄 Dokumentasi Gambar Generator" 
+                    <TextBlock Text="📄 Dokumentasi Gambar Generator v1.0.0" 
                                Foreground="White" FontSize="19" FontWeight="Bold" />
                     <TextBlock Text="Konversi &amp; tata letak banyak gambar ke dokumen Microsoft Word secara otomatis" 
                                Foreground="#94A3B8" FontSize="12" Margin="0,3,0,0" />
@@ -193,8 +193,8 @@
                         <!-- Dimension Mode (Width vs Height) -->
                         <TextBlock Text="📐 Mode Acuan Ukuran Gambar:" FontWeight="SemiBold" Foreground="#334155" FontSize="12" />
                         <ComboBox SelectedIndex="{Binding SelectedDimensionModeIndex}" Margin="0,6,0,14" Padding="8,5" FontSize="12">
-                            <ComboBoxItem Content="📏 Berdasarkan Lebar Gambar (Width)" />
-                            <ComboBoxItem Content="📐 Berdasarkan Tinggi Gambar (Height)" />
+                            <ComboBoxItem Content="📏 Berdasarkan Lebar Gambar" />
+                            <ComboBoxItem Content="📐 Berdasarkan Tinggi Gambar" />
                         </ComboBox>
 
                         <!-- Dimension Value & Unit Setting -->
@@ -206,7 +206,7 @@
                             <TextBlock Grid.Column="0" Text="{Binding DimensionLabelText}" FontWeight="SemiBold" Foreground="#334155" FontSize="12" VerticalAlignment="Center" />
                             <ComboBox Grid.Column="1" SelectedIndex="{Binding SelectedUnitIndex}" Width="85" Padding="6,3" FontSize="11">
                                 <ComboBoxItem Content="cm" />
-                                <ComboBoxItem Content="inch (&quot;)" />
+                                <ComboBoxItem Content="inci (&quot;)" />
                             </ComboBox>
                         </Grid>
                         <Grid Margin="0,0,0,16">
@@ -225,19 +225,19 @@
                         <!-- Layout Options -->
                         <TextBlock Text="📐 Tata Letak Gambar:" FontWeight="SemiBold" Foreground="#334155" FontSize="12" />
                         <ComboBox SelectedIndex="{Binding SelectedLayoutIndex}" Margin="0,6,0,16" Padding="8,5" FontSize="12">
-                            <ComboBoxItem Content="Kiri ke Kanan (Wrap Otomatis)" />
+                            <ComboBoxItem Content="Kiri ke Kanan (Alur Otomatis)" />
                             <ComboBoxItem Content="1 Gambar per Baris (Rata Tengah)" />
-                            <ComboBoxItem Content="1 Gambar per Halaman (Page Break)" />
+                            <ComboBoxItem Content="1 Gambar per Halaman (Ganti Halaman)" />
                         </ComboBox>
 
                         <!-- Margin Options -->
                         <TextBlock Text="📄 Margin Dokumen:" FontWeight="SemiBold" Foreground="#334155" FontSize="12" />
                         <ComboBox SelectedIndex="{Binding SelectedMarginIndex}" Margin="0,6,0,16" Padding="8,5" FontSize="12">
                             <ComboBoxItem Content="Normal — 2.54 cm (1&quot;)" />
-                            <ComboBoxItem Content="Narrow / Sempit — 1.27 cm (0.5&quot;)" />
-                            <ComboBoxItem Content="Moderate — 1.91 cm (0.75&quot;)" />
-                            <ComboBoxItem Content="Wide / Lebar — 5.08 cm (2&quot;)" />
-                            <ComboBoxItem Content="Zero / Tanpa Margin — 0 cm (0&quot;)" />
+                            <ComboBoxItem Content="Sempit — 1.27 cm (0.5&quot;)" />
+                            <ComboBoxItem Content="Sedang — 1.91 cm (0.75&quot;)" />
+                            <ComboBoxItem Content="Lebar — 5.08 cm (2&quot;)" />
+                            <ComboBoxItem Content="Tanpa Margin — 0 cm" />
                         </ComboBox>
 
                         <Separator Margin="0,4,0,14" Background="#E2E8F0"/>
@@ -250,7 +250,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Text="{Binding OutputPath}" Padding="6,5" FontSize="11" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="Browse" Command="{Binding BrowseOutputPathCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" />
+                            <Button Grid.Column="1" Content="Telusuri..." Command="{Binding BrowseOutputPathCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" />
                         </Grid>
 
                         <!-- Summary info -->

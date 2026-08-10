@@ -170,8 +170,8 @@ namespace AutoDocxGenerator.ViewModels
         private void UpdateDimensionLabelText()
         {
             DimensionLabelText = SelectedDimensionModeIndex == 1 
-                ? "📐 Tinggi Gambar (Height):" 
-                : "📏 Lebar Gambar (Width):";
+                ? "📐 Tinggi Gambar:" 
+                : "📏 Lebar Gambar:";
         }
 
         partial void OnSelectedUnitIndexChanged(int oldValue, int newValue)
@@ -438,8 +438,8 @@ namespace AutoDocxGenerator.ViewModels
         {
             var dialog = new SaveFileDialog
             {
-                Title = "Simpan File Docx",
-                Filter = "Word Document (*.docx)|*.docx",
+                Title = "Simpan File Dokumen Word",
+                Filter = "Dokumen Word (*.docx)|*.docx",
                 FileName = Path.GetFileName(OutputPath)
             };
 

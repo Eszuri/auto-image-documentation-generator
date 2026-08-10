@@ -10,6 +10,10 @@
     <ApplicationIcon>app_icon.ico</ApplicationIcon>
     <Title>Dokumentasi Gambar Generator</Title>
     <Product>Dokumentasi Gambar Generator</Product>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
