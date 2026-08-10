@@ -84,6 +84,21 @@ namespace AutoDocxGenerator.ViewModels
         [ObservableProperty]
         private string _contextMenuButtonText = "📌 Aktifkan Context Menu Windows Explorer";
 
+        [ObservableProperty]
+        private bool _isPreviewModalOpen;
+
+        [ObservableProperty]
+        private ImageItem? _previewModalImage;
+
+        [ObservableProperty]
+        private System.Windows.Media.Imaging.BitmapImage? _fullImageSource;
+
+        [ObservableProperty]
+        private string _previewModalTitle = string.Empty;
+
+        [ObservableProperty]
+        private string _previewModalInfo = string.Empty;
+
         public MainViewModel(IDocxGeneratorService docxService, ISettingsService settingsService, IContextMenuService contextMenuService)
         {
             _docxService = docxService;
@@ -528,6 +543,76 @@ namespace AutoDocxGenerator.ViewModels
         private void CancelProcess()
         {
             _cts?.Cancel();
+        }
+
+        [RelayCommand]
+        public void OpenPreviewModal(ImageItem? item)
+        {
+            var target = item ?? SelectedImage;
+            if (target == null) return;
+
+            PreviewModalImage = target;
+            SelectedImage = target;
+
+            try
+            {
+                var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(target.FilePath, UriKind.Absolute);
+                bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                bitmap.Freeze();
+
+                FullImageSource = bitmap;
+            }
+            catch
+            {
+                FullImageSource = target.Thumbnail;
+            }
+
+            int index = ImageList.IndexOf(target) + 1;
+            PreviewModalTitle = target.FileName;
+            PreviewModalInfo = $"Gambar {index} dari {ImageList.Count} • {target.OriginalWidth}×{target.OriginalHeight} • {target.FileSizeText}";
+
+            IsPreviewModalOpen = true;
+        }
+
+        [RelayCommand]
+        public void ClosePreviewModal()
+        {
+            IsPreviewModalOpen = false;
+            FullImageSource = null;
+            PreviewModalImage = null;
+        }
+
+        [RelayCommand]
+        public void PreviousPreviewImage()
+        {
+            if (PreviewModalImage == null || ImageList.Count == 0) return;
+            int idx = ImageList.IndexOf(PreviewModalImage);
+            if (idx > 0)
+            {
+                OpenPreviewModal(ImageList[idx - 1]);
+            }
+            else if (ImageList.Count > 0)
+            {
+                OpenPreviewModal(ImageList[ImageList.Count - 1]);
+            }
+        }
+
+        [RelayCommand]
+        public void NextPreviewImage()
+        {
+            if (PreviewModalImage == null || ImageList.Count == 0) return;
+            int idx = ImageList.IndexOf(PreviewModalImage);
+            if (idx >= 0 && idx < ImageList.Count - 1)
+            {
+                OpenPreviewModal(ImageList[idx + 1]);
+            }
+            else if (ImageList.Count > 0)
+            {
+                OpenPreviewModal(ImageList[0]);
+            }
         }
     }
 }

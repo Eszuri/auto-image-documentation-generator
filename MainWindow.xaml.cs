@@ -48,5 +48,28 @@ namespace AutoDocxGenerator
                 }
             }
         }
+
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (DataContext is MainViewModel vm && vm.IsPreviewModalOpen)
+            {
+                if (e.Key == System.Windows.Input.Key.Escape)
+                {
+                    vm.ClosePreviewModal();
+                    e.Handled = true;
+                }
+                else if (e.Key == System.Windows.Input.Key.Left)
+                {
+                    vm.PreviousPreviewImage();
+                    e.Handled = true;
+                }
+                else if (e.Key == System.Windows.Input.Key.Right)
+                {
+                    vm.NextPreviewImage();
+                    e.Handled = true;
+                }
+            }
+        }
     }
 }

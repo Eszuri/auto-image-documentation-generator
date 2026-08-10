@@ -156,7 +156,13 @@
                             </ListView.ItemsPanel>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Width="155" Height="165" Margin="5" Background="#F8FAFC" CornerRadius="8" BorderBrush="#E2E8F0" BorderThickness="1">
+                                    <Border Width="155" Height="165" Margin="5" Background="#F8FAFC" CornerRadius="8" BorderBrush="#E2E8F0" BorderThickness="1"
+                                            Cursor="Hand" ToolTip="Klik untuk memperbesar / melihat ukuran penuh">
+                                        <Border.InputBindings>
+                                            <MouseBinding MouseAction="LeftClick" 
+                                                          Command="{Binding DataContext.OpenPreviewModalCommand, RelativeSource={RelativeSource AncestorType=ListView}}" 
+                                                          CommandParameter="{Binding}" />
+                                        </Border.InputBindings>
                                         <Grid Margin="6">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="*" />
@@ -164,8 +170,13 @@
                                                 <RowDefinition Height="Auto" />
                                             </Grid.RowDefinitions>
                                             
-                                            <!-- Thumbnail -->
-                                            <Image Grid.Row="0" Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2"/>
+                                            <!-- Thumbnail with Zoom Icon -->
+                                            <Grid Grid.Row="0">
+                                                <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2"/>
+                                                <Border Background="#40000000" CornerRadius="4" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="4,2" Margin="2">
+                                                    <TextBlock Text="🔍" FontSize="10" Foreground="White"/>
+                                                </Border>
+                                            </Grid>
                                             
                                             <!-- Name -->
                                             <TextBlock Grid.Row="1" Text="{Binding FileName}" FontSize="11" FontWeight="SemiBold" 
@@ -299,5 +310,78 @@
                              Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisConverter}}" />
             </Grid>
         </Border>
+
+        <!-- Fullscreen Image Zoom Modal Overlay -->
+        <Grid Grid.RowSpan="3" 
+              Visibility="{Binding IsPreviewModalOpen, Converter={StaticResource BoolToVisConverter}}" 
+              Panel.ZIndex="999">
+            <!-- Dark Backdrop -->
+            <Border Background="#F20F172A">
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" Command="{Binding ClosePreviewModalCommand}" />
+                </Border.InputBindings>
+            </Border>
+
+            <!-- Modal Content Layout -->
+            <Grid Margin="24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Top Header Bar -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="🔍 " FontSize="18" Foreground="White" />
+                        <TextBlock Text="{Binding PreviewModalTitle}" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                    </StackPanel>
+                    
+                    <Button Content="✕ Tutup (Esc)" 
+                            Command="{Binding ClosePreviewModalCommand}" 
+                            Style="{StaticResource SecondaryButtonStyle}" 
+                            HorizontalAlignment="Right" 
+                            Background="#334155" Foreground="White" BorderBrush="#475569" Padding="12,6" FontSize="12" />
+                </Grid>
+
+                <!-- Main Image View with Prev/Next Navigation -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Previous Button -->
+                    <Button Grid.Column="0" Content="◀" 
+                            Command="{Binding PreviousPreviewImageCommand}" 
+                            Style="{StaticResource SecondaryButtonStyle}" 
+                            Width="48" Height="64" FontSize="20" 
+                            Background="#40000000" Foreground="White" BorderBrush="#66FFFFFF" 
+                            VerticalAlignment="Center" Margin="0,0,16,0" ToolTip="Gambar Sebelumnya" />
+
+                    <!-- Full Resolution Image -->
+                    <Image Grid.Column="1" 
+                           Source="{Binding FullImageSource}" 
+                           Stretch="Uniform" 
+                           HorizontalAlignment="Center" 
+                           VerticalAlignment="Center" 
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+
+                    <!-- Next Button -->
+                    <Button Grid.Column="2" Content="▶" 
+                            Command="{Binding NextPreviewImageCommand}" 
+                            Style="{StaticResource SecondaryButtonStyle}" 
+                            Width="48" Height="64" FontSize="20" 
+                            Background="#40000000" Foreground="White" BorderBrush="#66FFFFFF" 
+                            VerticalAlignment="Center" Margin="16,0,0,0" ToolTip="Gambar Selanjutnya" />
+                </Grid>
+
+                <!-- Bottom Info Bar -->
+                <Border Grid.Row="2" Background="#A00F172A" CornerRadius="8" Padding="16,10" Margin="0,12,0,0" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding PreviewModalInfo}" FontSize="13" Foreground="#E2E8F0" FontWeight="SemiBold" TextAlignment="Center" />
+                </Border>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>

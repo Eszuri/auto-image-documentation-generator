@@ -18,6 +18,9 @@ Aplikasi desktop native Windows C# WPF berkinerja tinggi yang dirancang untuk me
   * **Tarik & Lepas (Drag & Drop)**: Tarik file atau seluruh folder gambar langsung ke jendela aplikasi.
   * **Pemilih File Massal**: Pilih banyak file gambar sekaligus menggunakan dialog penelusuran.
   * **Pemindai Folder**: Memindai semua format yang didukung (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.gif`).
+* 🔍 **Modal Pratinjau Zoom Gambar (Full-Resolution Viewer)**:
+  * Mengeklik kartu thumbnail gambar pada daftar akan membuka antarmuka pratinjau resolusi penuh (*Fullscreen Modal Zoom Overlay*).
+  * Dilengkapi informasi detail gambar (dimensi piksel, ukuran file, posisi urutan gambar) serta tombol navigasi Gambar Sebelumnya (`◀`), Gambar Selanjutnya (`▶`), atau tombol penutup (`✕` / tombol `Esc`).
 * 📐 **Modus Tata Letak Pintar**:
   * **Kiri ke Kanan (Alur Otomatis)** *(Default)*: Gambar mengalir berdampingan dari kiri ke kanan, dan otomatis pindah ke baris bawah saat menyentuh batas margin kanan.
   * **1 Gambar per Baris (Rata Tengah)**: Tata letak terpusat di tengah dengan satu gambar per baris.

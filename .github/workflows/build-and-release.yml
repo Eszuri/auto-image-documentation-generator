@@ -28,10 +28,10 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: 📦 Restore Dependencies
-        run: dotnet restore AutoDocxGenerator.csproj
+        run: dotnet restore AutoDocxGenerator.csproj -r win-x64
 
       - name: ⚙️ Build Project (Release)
-        run: dotnet build AutoDocxGenerator.csproj -c Release --no-restore
+        run: dotnet build AutoDocxGenerator.csproj -c Release -r win-x64 --no-restore
 
       - name: 🚀 Publish Executable (win-x64)
         run: |
