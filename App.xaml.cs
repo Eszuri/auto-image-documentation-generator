@@ -10,7 +10,7 @@ using AutoDocxGenerator.Services;
 
 namespace AutoDocxGenerator
 {
-    public partial class App : Application
+    public partial class App : System.Windows.Application
     {
         protected override async void OnStartup(StartupEventArgs e)
         {
@@ -18,32 +18,36 @@ namespace AutoDocxGenerator
 
             if (e.Args.Length > 0)
             {
+                // Silent Background Mode with System Tray Icon ONLY (No window shown)
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 var contextMenuService = new ContextMenuService();
 
                 if (e.Args.Contains("--register-context-menu", StringComparer.OrdinalIgnoreCase))
                 {
-                    ShutdownMode = ShutdownMode.OnExplicitShutdown;
                     bool success = contextMenuService.RegisterContextMenu();
-                    MessageBox.Show(success 
-                        ? "Berhasil mendaftarkan menu klik-kanan 'Buat Dokumentasi DOCX'!" 
-                        : "Gagal mendaftarkan menu klik-kanan.", "Status Context Menu", MessageBoxButton.OK, success ? MessageBoxImage.Information : MessageBoxImage.Error);
+                    using var tray = new TrayNotificationService();
+                    if (success)
+                    {
+                        await tray.ShowCompletionNotificationAsync(string.Empty, 0);
+                    }
+                    else
+                    {
+                        await tray.ShowErrorNotificationAsync("Gagal mendaftarkan menu klik-kanan.");
+                    }
                     Shutdown();
                     return;
                 }
 
                 if (e.Args.Contains("--unregister-context-menu", StringComparer.OrdinalIgnoreCase))
                 {
-                    ShutdownMode = ShutdownMode.OnExplicitShutdown;
                     bool success = contextMenuService.UnregisterContextMenu();
-                    MessageBox.Show(success 
-                        ? "Berhasil menghapus menu klik-kanan dari Windows Explorer." 
-                        : "Gagal menghapus menu klik-kanan.", "Status Context Menu", MessageBoxButton.OK, MessageBoxImage.Information);
+                    using var tray = new TrayNotificationService();
+                    await tray.ShowCompletionNotificationAsync(string.Empty, 0);
                     Shutdown();
                     return;
                 }
 
-                // Background process mode for images
-                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                using var trayService = new TrayNotificationService();
 
                 try
                 {
@@ -51,10 +55,12 @@ namespace AutoDocxGenerator
 
                     if (filePaths == null || filePaths.Count == 0)
                     {
-                        MessageBox.Show("Tidak ada file gambar valid yang dipilih untuk diproses.", "Peringatan", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        await trayService.ShowErrorNotificationAsync("Tidak ada file gambar valid yang dipilih.");
                         Shutdown();
                         return;
                     }
+
+                    trayService.ShowStartNotification(filePaths.Count);
 
                     // Load default app settings
                     var settingsService = new SettingsService();
@@ -76,7 +82,7 @@ namespace AutoDocxGenerator
 
                     if (imageItems.Count == 0)
                     {
-                        MessageBox.Show("Gagal membaca file gambar yang dipilih.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                        await trayService.ShowErrorNotificationAsync("Gagal membaca file gambar yang dipilih.");
                         Shutdown();
                         return;
                     }
@@ -90,6 +96,8 @@ namespace AutoDocxGenerator
                     var layoutMode = (LayoutMode)Math.Clamp(userSettings.SelectedLayoutIndex, 0, 2);
                     var marginMode = (MarginMode)Math.Clamp(userSettings.SelectedMarginIndex, 0, 4);
 
+                    var progressHandler = new Progress<int>(v => trayService.UpdateProgress(v));
+
                     await docxService.GenerateDocxAsync(
                         imageItems,
                         outputPath,
@@ -97,27 +105,26 @@ namespace AutoDocxGenerator
                         userSettings.UseInches,
                         layoutMode,
                         marginMode,
-                        null,
+                        progressHandler,
                         CancellationToken.None);
 
-                    MessageBox.Show(
-                        $"✨ Dokumen Word (.docx) berhasil dibuat di latar belakang!\n\n📂 Lokasi: {outputPath}\n🖼 Total Gambar: {imageItems.Count}",
-                        "Sukses — Dokumentasi Gambar Auto Generator",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                    await trayService.ShowCompletionNotificationAsync(outputPath, imageItems.Count);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(
-                        $"Gagal membuat dokumen Word secara otomatis:\n{ex.Message}",
-                        "Error Background Process",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    await trayService.ShowErrorNotificationAsync($"Terjadi kesalahan: {ex.Message}");
                 }
                 finally
                 {
                     Shutdown();
                 }
+            }
+            else
+            {
+                // Normal execution (GUI Window Mode)
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+                MainWindow = new MainWindow();
+                MainWindow.Show();
             }
         }
     }

@@ -13,24 +13,24 @@ namespace AutoDocxGenerator
             InitializeComponent();
         }
 
-        private void Window_DragOver(object sender, DragEventArgs e)
+        private void Window_DragOver(object sender, System.Windows.DragEventArgs e)
         {
-            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop))
             {
-                e.Effects = DragDropEffects.Copy;
+                e.Effects = System.Windows.DragDropEffects.Copy;
             }
             else
             {
-                e.Effects = DragDropEffects.None;
+                e.Effects = System.Windows.DragDropEffects.None;
             }
             e.Handled = true;
         }
 
-        private void Window_Drop(object sender, DragEventArgs e)
+        private void Window_Drop(object sender, System.Windows.DragEventArgs e)
         {
-            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop))
             {
-                var paths = e.Data.GetData(DataFormats.FileDrop) as string[];
+                var paths = e.Data.GetData(System.Windows.DataFormats.FileDrop) as string[];
                 if (paths != null && paths.Length > 0 && DataContext is MainViewModel vm)
                 {
                     var extensions = new[] { ".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif" };
