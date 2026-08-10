@@ -6,7 +6,9 @@ namespace AutoDocxGenerator.Services
 {
     public class UserSettings
     {
-        public double ImageWidthValue { get; set; } = 15.0;
+        public double ImageDimensionValue { get; set; } = 15.0;
+        public double ImageWidthValue { get => ImageDimensionValue; set => ImageDimensionValue = value; }
+        public int SelectedDimensionModeIndex { get; set; } = 0; // 0 = BasedOnWidth, 1 = BasedOnHeight
         public bool UseInches { get; set; } = false; // false = cm, true = inch
         public int SelectedLayoutIndex { get; set; } = 0;
         public int SelectedMarginIndex { get; set; } = 0;

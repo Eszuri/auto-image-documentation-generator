@@ -14,6 +14,12 @@ using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
 
 namespace AutoDocxGenerator.Services
 {
+    public enum DimensionMode
+    {
+        BasedOnWidth = 0,  // Lebar Gambar (Width)
+        BasedOnHeight = 1  // Tinggi Gambar (Height)
+    }
+
     public enum LayoutMode
     {
         AutoFlowLeftToRight = 0, // Kiri ke Kanan (Wrap ke Bawah saat Mentok)
@@ -35,7 +41,8 @@ namespace AutoDocxGenerator.Services
         Task GenerateDocxAsync(
             IList<ImageItem> images,
             string outputPath,
-            double widthValue,
+            double dimensionValue,
+            DimensionMode dimensionMode,
             bool isInch,
             LayoutMode layoutMode,
             MarginMode marginMode,
@@ -50,7 +57,8 @@ namespace AutoDocxGenerator.Services
         public async Task GenerateDocxAsync(
             IList<ImageItem> images,
             string outputPath,
-            double widthValue,
+            double dimensionValue,
+            DimensionMode dimensionMode,
             bool isInch,
             LayoutMode layoutMode,
             MarginMode marginMode,
@@ -72,7 +80,7 @@ namespace AutoDocxGenerator.Services
 
                 ApplyPageMargins(body, marginMode);
 
-                double targetWidthInches = isInch ? widthValue : (widthValue / 2.54);
+                double targetDimensionInches = isInch ? dimensionValue : (dimensionValue / 2.54);
                 int totalImages = images.Count;
 
                 if (layoutMode == LayoutMode.AutoFlowLeftToRight)
@@ -93,7 +101,7 @@ namespace AutoDocxGenerator.Services
                         string relationshipId = AddImagePart(mainPart, item.FilePath);
 
                         var (dpiX, dpiY) = GetImageDpi(item.FilePath);
-                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetWidthInches, dpiX, dpiY);
+                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetDimensionInches, dimensionMode, dpiX, dpiY);
 
                         var drawing = CreateDrawingElement(relationshipId, item.FileName, cx, cy, i + 1);
 
@@ -117,7 +125,7 @@ namespace AutoDocxGenerator.Services
                         string relationshipId = AddImagePart(mainPart, item.FilePath);
 
                         var (dpiX, dpiY) = GetImageDpi(item.FilePath);
-                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetWidthInches, dpiX, dpiY);
+                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetDimensionInches, dimensionMode, dpiX, dpiY);
 
                         var drawing = CreateDrawingElement(relationshipId, item.FileName, cx, cy, i + 1);
 
@@ -143,7 +151,7 @@ namespace AutoDocxGenerator.Services
                         string relationshipId = AddImagePart(mainPart, item.FilePath);
 
                         var (dpiX, dpiY) = GetImageDpi(item.FilePath);
-                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetWidthInches, dpiX, dpiY);
+                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetDimensionInches, dimensionMode, dpiX, dpiY);
 
                         var drawing = CreateDrawingElement(relationshipId, item.FileName, cx, cy, i + 1);
 
@@ -194,7 +202,13 @@ namespace AutoDocxGenerator.Services
             return (96.0, 96.0);
         }
 
-        private static (long Cx, long Cy) CalculateEmus(int originalWidthPx, int originalHeightPx, double targetWidthInches, double dpiX, double dpiY)
+        private static (long Cx, long Cy) CalculateEmus(
+            int originalWidthPx, 
+            int originalHeightPx, 
+            double targetDimensionInches, 
+            DimensionMode dimensionMode, 
+            double dpiX, 
+            double dpiY)
         {
             if (originalWidthPx <= 0) originalWidthPx = 800;
             if (originalHeightPx <= 0) originalHeightPx = 600;
@@ -202,14 +216,22 @@ namespace AutoDocxGenerator.Services
             double dpiScaleX = dpiX / 96.0;
             double dpiScaleY = dpiY / 96.0;
 
-            long cx = (long)(targetWidthInches * EmusPerInch * dpiScaleX);
-
-            double aspectRatio = (double)originalHeightPx / originalWidthPx;
-            double targetHeightInches = targetWidthInches * aspectRatio;
-
-            long cy = (long)(targetHeightInches * EmusPerInch * dpiScaleY);
-
-            return (cx, cy);
+            if (dimensionMode == DimensionMode.BasedOnHeight)
+            {
+                long cy = (long)(targetDimensionInches * EmusPerInch * dpiScaleY);
+                double aspectRatio = (double)originalWidthPx / originalHeightPx;
+                double targetWidthInches = targetDimensionInches * aspectRatio;
+                long cx = (long)(targetWidthInches * EmusPerInch * dpiScaleX);
+                return (cx, cy);
+            }
+            else
+            {
+                long cx = (long)(targetDimensionInches * EmusPerInch * dpiScaleX);
+                double aspectRatio = (double)originalHeightPx / originalWidthPx;
+                double targetHeightInches = targetDimensionInches * aspectRatio;
+                long cy = (long)(targetHeightInches * EmusPerInch * dpiScaleY);
+                return (cx, cy);
+            }
         }
 
         private static void ApplyPageMargins(Body body, MarginMode marginMode)

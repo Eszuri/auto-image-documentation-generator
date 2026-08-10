@@ -33,7 +33,15 @@ namespace AutoDocxGenerator.ViewModels
         private ImageItem? _selectedImage;
 
         [ObservableProperty]
-        private double _imageWidthValue = 15.0;
+        private int _selectedDimensionModeIndex = 0; // 0 = BasedOnWidth, 1 = BasedOnHeight
+
+        [ObservableProperty]
+        private string _dimensionLabelText = "📏 Lebar Gambar (Width):";
+
+        [ObservableProperty]
+        private double _imageDimensionValue = 15.0;
+
+        public double ImageWidthValue { get => ImageDimensionValue; set => ImageDimensionValue = value; }
 
         [ObservableProperty]
         private int _selectedUnitIndex = 0; // 0 = cm, 1 = inch (")
@@ -48,7 +56,9 @@ namespace AutoDocxGenerator.ViewModels
         private double _sliderTickFrequency = 0.5;
 
         [ObservableProperty]
-        private string _imageWidthDisplayText = "15.0 cm";
+        private string _imageDimensionDisplayText = "15.0 cm";
+
+        public string ImageWidthDisplayText { get => ImageDimensionDisplayText; set => ImageDimensionDisplayText = value; }
 
         [ObservableProperty]
         private int _selectedLayoutIndex = 0; // 0 = Left-to-right wrap, 1 = 1/row centered, 2 = 1/page break
@@ -95,8 +105,11 @@ namespace AutoDocxGenerator.ViewModels
             try
             {
                 var settings = _settingsService.LoadSettings();
+                SelectedDimensionModeIndex = Math.Clamp(settings.SelectedDimensionModeIndex, 0, 1);
+                UpdateDimensionLabelText();
+
                 SelectedUnitIndex = settings.UseInches ? 1 : 0;
-                ImageWidthValue = settings.ImageWidthValue > 0 ? settings.ImageWidthValue : (SelectedUnitIndex == 1 ? 5.91 : 15.0);
+                ImageDimensionValue = settings.ImageDimensionValue > 0 ? settings.ImageDimensionValue : (SelectedUnitIndex == 1 ? 5.91 : 15.0);
                 
                 UpdateSliderLimitsAndText();
 
@@ -132,7 +145,8 @@ namespace AutoDocxGenerator.ViewModels
             {
                 var settings = new UserSettings
                 {
-                    ImageWidthValue = ImageWidthValue,
+                    ImageDimensionValue = ImageDimensionValue,
+                    SelectedDimensionModeIndex = SelectedDimensionModeIndex,
                     UseInches = SelectedUnitIndex == 1,
                     SelectedLayoutIndex = SelectedLayoutIndex,
                     SelectedMarginIndex = SelectedMarginIndex,
@@ -147,24 +161,37 @@ namespace AutoDocxGenerator.ViewModels
             }
         }
 
+        partial void OnSelectedDimensionModeIndexChanged(int value)
+        {
+            UpdateDimensionLabelText();
+            PersistSettings();
+        }
+
+        private void UpdateDimensionLabelText()
+        {
+            DimensionLabelText = SelectedDimensionModeIndex == 1 
+                ? "📐 Tinggi Gambar (Height):" 
+                : "📏 Lebar Gambar (Width):";
+        }
+
         partial void OnSelectedUnitIndexChanged(int oldValue, int newValue)
         {
             if (_isInitializing || oldValue == newValue) return;
 
             if (newValue == 1) // Switched to Inch
             {
-                ImageWidthValue = Math.Round(ImageWidthValue / 2.54, 2);
+                ImageDimensionValue = Math.Round(ImageDimensionValue / 2.54, 2);
             }
             else // Switched to Cm
             {
-                ImageWidthValue = Math.Round(ImageWidthValue * 2.54, 1);
+                ImageDimensionValue = Math.Round(ImageDimensionValue * 2.54, 1);
             }
 
             UpdateSliderLimitsAndText();
             PersistSettings();
         }
 
-        partial void OnImageWidthValueChanged(double value)
+        partial void OnImageDimensionValueChanged(double value)
         {
             UpdateDisplayText();
             PersistSettings();
@@ -196,11 +223,11 @@ namespace AutoDocxGenerator.ViewModels
         {
             if (SelectedUnitIndex == 1)
             {
-                ImageWidthDisplayText = $"{ImageWidthValue:F2}\"";
+                ImageDimensionDisplayText = $"{ImageDimensionValue:F2}\"";
             }
             else
             {
-                ImageWidthDisplayText = $"{ImageWidthValue:F1} cm";
+                ImageDimensionDisplayText = $"{ImageDimensionValue:F1} cm";
             }
         }
 
@@ -208,7 +235,7 @@ namespace AutoDocxGenerator.ViewModels
         private void DecreaseWidth()
         {
             double step = SelectedUnitIndex == 1 ? 0.1 : 0.5;
-            double newValue = ImageWidthValue - step;
+            double newValue = ImageDimensionValue - step;
             if (SelectedUnitIndex == 1)
             {
                 newValue = Math.Round(newValue, 2);
@@ -218,14 +245,14 @@ namespace AutoDocxGenerator.ViewModels
                 newValue = Math.Round(newValue, 1);
             }
 
-            ImageWidthValue = Math.Max(SliderMinimum, newValue);
+            ImageDimensionValue = Math.Max(SliderMinimum, newValue);
         }
 
         [RelayCommand]
         private void IncreaseWidth()
         {
             double step = SelectedUnitIndex == 1 ? 0.1 : 0.5;
-            double newValue = ImageWidthValue + step;
+            double newValue = ImageDimensionValue + step;
             if (SelectedUnitIndex == 1)
             {
                 newValue = Math.Round(newValue, 2);
@@ -235,7 +262,7 @@ namespace AutoDocxGenerator.ViewModels
                 newValue = Math.Round(newValue, 1);
             }
 
-            ImageWidthValue = Math.Min(SliderMaximum, newValue);
+            ImageDimensionValue = Math.Min(SliderMaximum, newValue);
         }
 
         [RelayCommand]
@@ -448,12 +475,14 @@ namespace AutoDocxGenerator.ViewModels
             {
                 var layout = (LayoutMode)SelectedLayoutIndex;
                 var margin = (MarginMode)SelectedMarginIndex;
+                var dimensionMode = (DimensionMode)SelectedDimensionModeIndex;
                 bool isInch = SelectedUnitIndex == 1;
 
                 await _docxService.GenerateDocxAsync(
                     ImageList.ToList(),
                     OutputPath,
-                    ImageWidthValue,
+                    ImageDimensionValue,
+                    dimensionMode,
                     isInch,
                     layout,
                     margin,

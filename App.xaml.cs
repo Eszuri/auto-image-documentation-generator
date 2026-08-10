@@ -95,13 +95,15 @@ namespace AutoDocxGenerator
                     var docxService = new DocxGeneratorService();
                     var layoutMode = (LayoutMode)Math.Clamp(userSettings.SelectedLayoutIndex, 0, 2);
                     var marginMode = (MarginMode)Math.Clamp(userSettings.SelectedMarginIndex, 0, 4);
+                    var dimensionMode = (DimensionMode)Math.Clamp(userSettings.SelectedDimensionModeIndex, 0, 1);
 
                     var progressHandler = new Progress<int>(v => trayService.UpdateProgress(v));
 
                     await docxService.GenerateDocxAsync(
                         imageItems,
                         outputPath,
-                        userSettings.ImageWidthValue,
+                        userSettings.ImageDimensionValue,
+                        dimensionMode,
                         userSettings.UseInches,
                         layoutMode,
                         marginMode,

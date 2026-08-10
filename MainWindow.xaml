@@ -190,13 +190,20 @@
                     <StackPanel>
                         <TextBlock Text="⚙️ Pengaturan Dokumen" FontSize="15" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,0,14" />
 
-                        <!-- Width & Unit Setting -->
+                        <!-- Dimension Mode (Width vs Height) -->
+                        <TextBlock Text="📐 Mode Acuan Ukuran Gambar:" FontWeight="SemiBold" Foreground="#334155" FontSize="12" />
+                        <ComboBox SelectedIndex="{Binding SelectedDimensionModeIndex}" Margin="0,6,0,14" Padding="8,5" FontSize="12">
+                            <ComboBoxItem Content="📏 Berdasarkan Lebar Gambar (Width)" />
+                            <ComboBoxItem Content="📐 Berdasarkan Tinggi Gambar (Height)" />
+                        </ComboBox>
+
+                        <!-- Dimension Value & Unit Setting -->
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="📏 Lebar Gambar (Width):" FontWeight="SemiBold" Foreground="#334155" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{Binding DimensionLabelText}" FontWeight="SemiBold" Foreground="#334155" FontSize="12" VerticalAlignment="Center" />
                             <ComboBox Grid.Column="1" SelectedIndex="{Binding SelectedUnitIndex}" Width="85" Padding="6,3" FontSize="11">
                                 <ComboBoxItem Content="cm" />
                                 <ComboBoxItem Content="inch (&quot;)" />
@@ -209,10 +216,10 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" Content="➖" Command="{Binding DecreaseWidthCommand}" Style="{StaticResource SecondaryButtonStyle}" Width="30" Height="30" Padding="0" Margin="0,0,6,0" ToolTip="Kurangi Lebar Gambar" />
-                            <Slider Grid.Column="1" Minimum="{Binding SliderMinimum}" Maximum="{Binding SliderMaximum}" Value="{Binding ImageWidthValue}" TickFrequency="{Binding SliderTickFrequency}" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Content="➕" Command="{Binding IncreaseWidthCommand}" Style="{StaticResource SecondaryButtonStyle}" Width="30" Height="30" Padding="0" Margin="6,0,0,0" ToolTip="Tambah Lebar Gambar" />
-                            <TextBlock Grid.Column="3" Text="{Binding ImageWidthDisplayText}" FontWeight="Bold" Foreground="#2563EB" Margin="8,0,0,0" VerticalAlignment="Center" MinWidth="55" TextAlignment="Right" FontSize="12" />
+                            <Button Grid.Column="0" Content="➖" Command="{Binding DecreaseWidthCommand}" Style="{StaticResource SecondaryButtonStyle}" Width="30" Height="30" Padding="0" Margin="0,0,6,0" ToolTip="Kurangi Ukuran Gambar" />
+                            <Slider Grid.Column="1" Minimum="{Binding SliderMinimum}" Maximum="{Binding SliderMaximum}" Value="{Binding ImageDimensionValue}" TickFrequency="{Binding SliderTickFrequency}" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" Content="➕" Command="{Binding IncreaseWidthCommand}" Style="{StaticResource SecondaryButtonStyle}" Width="30" Height="30" Padding="0" Margin="6,0,0,0" ToolTip="Tambah Ukuran Gambar" />
+                            <TextBlock Grid.Column="3" Text="{Binding ImageDimensionDisplayText}" FontWeight="Bold" Foreground="#2563EB" Margin="8,0,0,0" VerticalAlignment="Center" MinWidth="55" TextAlignment="Right" FontSize="12" />
                         </Grid>
 
                         <!-- Layout Options -->

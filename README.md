@@ -20,7 +20,8 @@ A high-performance, native Windows C# WPF application designed to automatically 
   * **Left to Right (Auto-Wrap)** *(Default)*: Images flow continuously from left to right, automatically wrapping down to the next row when reaching the right page margin.
   * **Single Column (Centered)**: Centered layout with one image per line.
   * **Page Break**: Inserts a new page break after every single image.
-* 📏 **Precise Width & Unit Control**:
+* 📏 **Precise Dimension & Unit Control (Width & Height)**:
+  * Select target **Dimension Mode**: **Based on Width (Lebar)** or **Based on Height (Tinggi)**. Automatically calculates proportional dimension to preserve image aspect ratio without stretching.
   * Toggle units between **Centimeters (`cm`)** and **Inches (`"`)**.
   * Adjust dimensions via interactive Slider or **`➕` / `➖` Buttons** (step size: `0.5 cm` or `0.1"`).
   * Auto-converts values seamlessly when switching units.
