@@ -6,6 +6,8 @@
 [Lls]og/
 [Ll]ogs/
 obj/*
+publish/*
+setup_output/*
 
 # User-specific files
 *.rsuser
