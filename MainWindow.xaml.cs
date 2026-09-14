@@ -400,6 +400,27 @@ namespace AutoDocxGenerator
             }
         }
 
+        private void ListView_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+        {
+            if ((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) == System.Windows.Input.ModifierKeys.Control)
+            {
+                e.Handled = true;
+                if (DataContext is MainViewModel vm)
+                {
+                    if (e.Delta > 0)
+                    {
+                        // Scroll UP = Zoom IN (larger cards, fewer columns)
+                        vm.ZoomIn();
+                    }
+                    else if (e.Delta < 0)
+                    {
+                        // Scroll DOWN = Zoom OUT (smaller cards, more columns)
+                        vm.ZoomOut();
+                    }
+                }
+            }
+        }
+
         private void AutoScrollTimer_Tick(object? sender, EventArgs e)
         {
             if (!_isDragging || _draggedItem == null)

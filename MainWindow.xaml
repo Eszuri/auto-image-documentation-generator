@@ -31,6 +31,22 @@
         <KeyBinding Key="Up" Modifiers="Alt" Command="{Binding MoveUpCommand}" />
         <KeyBinding Key="Down" Modifiers="Alt" Command="{Binding MoveDownCommand}" />
         <KeyBinding Key="F1" Command="{Binding ToggleShortcutsHelpCommand}" />
+        <KeyBinding Key="OemPlus" Modifiers="Control" Command="{Binding ZoomInCommand}" />
+        <KeyBinding Key="Add" Modifiers="Control" Command="{Binding ZoomInCommand}" />
+        <KeyBinding Key="OemMinus" Modifiers="Control" Command="{Binding ZoomOutCommand}" />
+        <KeyBinding Key="Subtract" Modifiers="Control" Command="{Binding ZoomOutCommand}" />
+        <KeyBinding Key="D1" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="1" />
+        <KeyBinding Key="D2" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="2" />
+        <KeyBinding Key="D3" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="3" />
+        <KeyBinding Key="D4" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="4" />
+        <KeyBinding Key="D5" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="5" />
+        <KeyBinding Key="D6" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="6" />
+        <KeyBinding Key="NumPad1" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="1" />
+        <KeyBinding Key="NumPad2" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="2" />
+        <KeyBinding Key="NumPad3" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="3" />
+        <KeyBinding Key="NumPad4" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="4" />
+        <KeyBinding Key="NumPad5" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="5" />
+        <KeyBinding Key="NumPad6" Modifiers="Control" Command="{Binding SetPreviewColumnsCommand}" CommandParameter="6" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -255,6 +271,7 @@
                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                   BorderThickness="0" Background="Transparent" Padding="8"
                                   AllowDrop="True"
+                                  PreviewMouseWheel="ListView_PreviewMouseWheel"
                                   PreviewMouseLeftButtonDown="ListView_PreviewMouseLeftButtonDown"
                                   PreviewMouseLeftButtonUp="ListView_PreviewMouseLeftButtonUp"
                                   MouseMove="ListView_MouseMove"
@@ -264,7 +281,9 @@
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
-                                    <Setter Property="Margin" Value="2" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Margin" Value="0" />
                                     <Setter Property="Padding" Value="0" />
                                     <Setter Property="Background" Value="Transparent" />
                                     <Setter Property="BorderThickness" Value="0" />
@@ -279,20 +298,15 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel Width="{Binding RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}, Path=ActualWidth}" />
+                                    <UniformGrid Columns="{Binding DataContext.PreviewColumns, RelativeSource={RelativeSource AncestorType=ListView}}" />
                                 </ItemsPanelTemplate>
                             </ListView.ItemsPanel>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Width="155" Height="165" Margin="5" CornerRadius="8"
-                                            Cursor="Hand" ToolTip="Geser &amp; lepas (Drag &amp; Drop) untuk mengubah urutan (bisa pilih banyak dengan Ctrl/Shift) | Double-klik untuk zoom | Klik untuk memilih"
-                                            RenderTransformOrigin="0.5,0.5">
-                                        <Border.RenderTransform>
-                                            <TransformGroup>
-                                                <ScaleTransform ScaleX="1" ScaleY="1" />
-                                                <TranslateTransform Y="0" />
-                                            </TransformGroup>
-                                        </Border.RenderTransform>
+                                    <Border Height="{Binding DataContext.GridCardHeight, RelativeSource={RelativeSource AncestorType=ListView}}" 
+                                            HorizontalAlignment="Stretch"
+                                            Margin="4" CornerRadius="8"
+                                            Cursor="Hand" ToolTip="Geser &amp; lepas (Drag &amp; Drop) untuk mengubah urutan (bisa pilih banyak dengan Ctrl/Shift) | Double-klik untuk zoom | Klik untuk memilih">
                                         <Border.InputBindings>
                                             <MouseBinding MouseAction="LeftDoubleClick" 
                                                           Command="{Binding DataContext.OpenPreviewModalCommand, RelativeSource={RelativeSource AncestorType=ListView}}" 
@@ -304,6 +318,11 @@
                                                 <Setter Property="BorderBrush" Value="#E2E8F0" />
                                                 <Setter Property="BorderThickness" Value="1.5" />
                                                 <Style.Triggers>
+                                                    <!-- Hover: subtle gray background and slightly darker border -->
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#E2E8F0" />
+                                                        <Setter Property="BorderBrush" Value="#CBD5E1" />
+                                                    </Trigger>
                                                     <!-- Permanent Selection Highlight: Active & Inactive -->
                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                                         <Setter Property="Background" Value="#EFF6FF" />
@@ -315,36 +334,14 @@
                                                         <Setter Property="BorderBrush" Value="#2563EB" />
                                                         <Setter Property="BorderThickness" Value="2.5" />
                                                     </DataTrigger>
-                                                    <EventTrigger RoutedEvent="Mouse.MouseEnter">
-                                                        <BeginStoryboard>
-                                                            <Storyboard>
-                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" To="1.03" Duration="0:0:0.15">
-                                                                    <DoubleAnimation.EasingFunction>
-                                                                        <CubicEase EasingMode="EaseOut" />
-                                                                    </DoubleAnimation.EasingFunction>
-                                                                </DoubleAnimation>
-                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" To="1.03" Duration="0:0:0.15">
-                                                                    <DoubleAnimation.EasingFunction>
-                                                                        <CubicEase EasingMode="EaseOut" />
-                                                                    </DoubleAnimation.EasingFunction>
-                                                                </DoubleAnimation>
-                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)" To="-4" Duration="0:0:0.15">
-                                                                    <DoubleAnimation.EasingFunction>
-                                                                        <CubicEase EasingMode="EaseOut" />
-                                                                    </DoubleAnimation.EasingFunction>
-                                                                </DoubleAnimation>
-                                                            </Storyboard>
-                                                        </BeginStoryboard>
-                                                    </EventTrigger>
-                                                    <EventTrigger RoutedEvent="Mouse.MouseLeave">
-                                                        <BeginStoryboard>
-                                                            <Storyboard>
-                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.15" />
-                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.15" />
-                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)" To="0" Duration="0:0:0.15" />
-                                                            </Storyboard>
-                                                        </BeginStoryboard>
-                                                    </EventTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsSelected}" Value="True" />
+                                                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsMouseOver}" Value="True" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Background" Value="#DBEAFE" />
+                                                        <Setter Property="BorderBrush" Value="#1D4ED8" />
+                                                    </MultiDataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
@@ -492,12 +489,16 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="180" />
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="0" Text="{Binding StatusText}" VerticalAlignment="Center" Foreground="#475569" FontSize="12" TextTrimming="CharacterEllipsis" />
 
-                <ProgressBar Grid.Column="1" Height="12" Value="{Binding ProgressValue}" Minimum="0" Maximum="100" Foreground="#2563EB" Background="#CBD5E1"
+                <!-- Grid Columns Indicator -->
+                <TextBlock Grid.Column="1" Text="{Binding PreviewColumnsDisplayText}" VerticalAlignment="Center" Foreground="#64748B" FontSize="11" Margin="12,0" ToolTip="Ukuran Grid: Ctrl + Scroll Wheel (1 s/d 6 gambar per baris)" />
+
+                <ProgressBar Grid.Column="2" Height="12" Value="{Binding ProgressValue}" Minimum="0" Maximum="100" Foreground="#2563EB" Background="#CBD5E1"
                              Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisConverter}}" />
             </Grid>
         </Border>
@@ -652,6 +653,21 @@
                     <Grid Margin="0,4">
                         <TextBlock Text="← / →" FontWeight="Bold" Foreground="#059669" Width="120" HorizontalAlignment="Left"/>
                         <TextBlock Text="Navigasi Gambar Sebelum / Sesudah" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+
+                    <Separator Margin="0,8,0,10" Background="#F1F5F9"/>
+
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + Scroll" FontWeight="Bold" Foreground="#D97706" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Zoom Grid (1 s/d 6 Gambar/Baris)" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + [ + / - ]" FontWeight="Bold" Foreground="#D97706" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Perbesar / Perkecil Ukuran Grid" Margin="130,0,0,0" Foreground="#334155"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + 1 .. 6" FontWeight="Bold" Foreground="#D97706" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Atur 1 s/d 6 Kolom per Baris" Margin="130,0,0,0" Foreground="#334155"/>
                     </Grid>
 
                     <Button Content="Tutup" Command="{Binding CloseShortcutsHelpCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,18,0,0" Height="36" />

@@ -50,8 +50,8 @@ namespace AutoDocxGenerator.Models
                 bitmap.BeginInit();
                 bitmap.UriSource = new Uri(FilePath, UriKind.Absolute);
                 bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                // Decode at lower resolution for fast UI preview and low memory usage
-                bitmap.DecodePixelWidth = 200; 
+                // Decode at optimal resolution for crisp UI preview even at large zoom (1-2 columns)
+                bitmap.DecodePixelWidth = 450; 
                 bitmap.EndInit();
                 bitmap.Freeze(); // Make cross-thread accessible
 

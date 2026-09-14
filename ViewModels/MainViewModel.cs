@@ -108,6 +108,15 @@ namespace AutoDocxGenerator.ViewModels
         [ObservableProperty]
         private bool _canRedo;
 
+        [ObservableProperty]
+        private int _previewColumns = 4;
+
+        [ObservableProperty]
+        private double _gridCardHeight = 190;
+
+        [ObservableProperty]
+        private string _previewColumnsDisplayText = "🔍 4 gambar / baris (Ctrl + Scroll)";
+
         private readonly Stack<List<ImageItem>> _undoStack = new();
         private readonly Stack<List<ImageItem>> _redoStack = new();
 
@@ -143,6 +152,10 @@ namespace AutoDocxGenerator.ViewModels
                 SelectedLayoutIndex = Math.Clamp(settings.SelectedLayoutIndex, 0, 2);
                 SelectedMarginIndex = Math.Clamp(settings.SelectedMarginIndex, 0, 4);
 
+                PreviewColumns = settings.PreviewColumns >= 1 && settings.PreviewColumns <= 6 ? settings.PreviewColumns : 4;
+                PreviewColumnsDisplayText = $"🔍 {PreviewColumns} gambar / baris (Ctrl + Scroll)";
+                UpdateCardHeight(PreviewColumns);
+
                 if (!string.IsNullOrWhiteSpace(settings.OutputPath))
                 {
                     OutputPath = settings.OutputPath;
@@ -177,7 +190,8 @@ namespace AutoDocxGenerator.ViewModels
                     UseInches = SelectedUnitIndex == 1,
                     SelectedLayoutIndex = SelectedLayoutIndex,
                     SelectedMarginIndex = SelectedMarginIndex,
-                    OutputPath = OutputPath
+                    OutputPath = OutputPath,
+                    PreviewColumns = PreviewColumns
                 };
 
                 _settingsService.SaveSettings(settings);
@@ -227,6 +241,60 @@ namespace AutoDocxGenerator.ViewModels
         partial void OnSelectedLayoutIndexChanged(int value) => PersistSettings();
         partial void OnSelectedMarginIndexChanged(int value) => PersistSettings();
         partial void OnOutputPathChanged(string value) => PersistSettings();
+
+        partial void OnPreviewColumnsChanged(int value)
+        {
+            PreviewColumnsDisplayText = $"🔍 {value} gambar / baris (Ctrl + Scroll)";
+            UpdateCardHeight(value);
+            PersistSettings();
+        }
+
+        private void UpdateCardHeight(int cols)
+        {
+            GridCardHeight = cols switch
+            {
+                1 => 420.0,
+                2 => 300.0,
+                3 => 240.0,
+                4 => 190.0,
+                5 => 165.0,
+                6 => 145.0,
+                _ => 190.0
+            };
+        }
+
+        [RelayCommand]
+        public void ZoomIn()
+        {
+            // Zoom In = larger cards = fewer columns (minimum 1)
+            if (PreviewColumns > 1)
+            {
+                PreviewColumns--;
+            }
+        }
+
+        [RelayCommand]
+        public void ZoomOut()
+        {
+            // Zoom Out = smaller cards = more columns (maximum 6)
+            if (PreviewColumns < 6)
+            {
+                PreviewColumns++;
+            }
+        }
+
+        [RelayCommand]
+        public void SetPreviewColumns(object? param)
+        {
+            if (param is int i)
+            {
+                PreviewColumns = Math.Clamp(i, 1, 6);
+            }
+            else if (param != null && int.TryParse(param.ToString(), out int parsed))
+            {
+                PreviewColumns = Math.Clamp(parsed, 1, 6);
+            }
+        }
 
         private void UpdateSliderLimitsAndText()
         {

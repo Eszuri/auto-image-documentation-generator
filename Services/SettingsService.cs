@@ -13,6 +13,7 @@ namespace AutoDocxGenerator.Services
         public int SelectedLayoutIndex { get; set; } = 0;
         public int SelectedMarginIndex { get; set; } = 0;
         public string OutputPath { get; set; } = string.Empty;
+        public int PreviewColumns { get; set; } = 4;
     }
 
     public interface ISettingsService
