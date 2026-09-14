@@ -25,6 +25,9 @@ namespace AutoDocxGenerator.Models
         [ObservableProperty]
         private BitmapImage? _thumbnail;
 
+        [ObservableProperty]
+        private bool _isSelected;
+
         public static ImageItem CreateFromFile(string path)
         {
             var fi = new FileInfo(path);

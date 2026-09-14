@@ -411,19 +411,35 @@ namespace AutoDocxGenerator.ViewModels
         [RelayCommand]
         private void RemoveSelected()
         {
-            if (SelectedImage != null)
+            var selected = ImageList.Where(i => i.IsSelected).ToList();
+            if (selected.Count == 0 && SelectedImage != null)
             {
-                SaveStateForUndo();
-                int index = ImageList.IndexOf(SelectedImage);
-                ImageList.Remove(SelectedImage);
-
-                if (ImageList.Count > 0)
-                {
-                    SelectedImage = ImageList[Math.Min(index, ImageList.Count - 1)];
-                }
-
-                StatusText = $"Gambar dihapus. Total: {ImageList.Count} gambar.";
+                selected.Add(SelectedImage);
             }
+            if (selected.Count == 0) return;
+
+            SaveStateForUndo();
+            int firstIndex = ImageList.IndexOf(selected[0]);
+
+            foreach (var item in selected)
+            {
+                ImageList.Remove(item);
+            }
+
+            if (ImageList.Count > 0)
+            {
+                int newIndex = Math.Clamp(firstIndex, 0, ImageList.Count - 1);
+                SelectedImage = ImageList[newIndex];
+                SelectedImage.IsSelected = true;
+            }
+            else
+            {
+                SelectedImage = null;
+            }
+
+            StatusText = selected.Count > 1
+                ? $"{selected.Count} gambar dihapus. Total: {ImageList.Count} gambar."
+                : $"Gambar dihapus. Total: {ImageList.Count} gambar.";
         }
 
         [RelayCommand]
@@ -441,56 +457,129 @@ namespace AutoDocxGenerator.ViewModels
         [RelayCommand]
         private void MoveUp()
         {
-            if (SelectedImage == null) return;
-            int idx = ImageList.IndexOf(SelectedImage);
-            if (idx > 0)
+            var selected = ImageList.Where(i => i.IsSelected).ToList();
+            if (selected.Count == 0 && SelectedImage != null)
             {
-                SaveStateForUndo();
-                var item = SelectedImage;
-                ImageList.RemoveAt(idx);
-                ImageList.Insert(idx - 1, item);
-                SelectedImage = item;
+                selected.Add(SelectedImage);
             }
+            if (selected.Count == 0) return;
+
+            // Check if first selected item is already at index 0
+            if (ImageList.IndexOf(selected[0]) == 0) return;
+
+            SaveStateForUndo();
+
+            foreach (var item in selected)
+            {
+                int idx = ImageList.IndexOf(item);
+                if (idx > 0)
+                {
+                    ImageList.Move(idx, idx - 1);
+                }
+            }
+
+            StatusText = selected.Count > 1 
+                ? $"{selected.Count} gambar dipindahkan naik." 
+                : $"Gambar '{selected[0].FileName}' dipindahkan naik.";
         }
 
         [RelayCommand]
         private void MoveDown()
         {
-            if (SelectedImage == null) return;
-            int idx = ImageList.IndexOf(SelectedImage);
-            if (idx >= 0 && idx < ImageList.Count - 1)
+            var selected = ImageList.Where(i => i.IsSelected).ToList();
+            if (selected.Count == 0 && SelectedImage != null)
             {
-                SaveStateForUndo();
-                var item = SelectedImage;
-                ImageList.RemoveAt(idx);
-                ImageList.Insert(idx + 1, item);
-                SelectedImage = item;
+                selected.Add(SelectedImage);
             }
+            if (selected.Count == 0) return;
+
+            // Check if last selected item is already at the bottom
+            if (ImageList.IndexOf(selected[^1]) == ImageList.Count - 1) return;
+
+            SaveStateForUndo();
+
+            for (int i = selected.Count - 1; i >= 0; i--)
+            {
+                var item = selected[i];
+                int idx = ImageList.IndexOf(item);
+                if (idx >= 0 && idx < ImageList.Count - 1)
+                {
+                    ImageList.Move(idx, idx + 1);
+                }
+            }
+
+            StatusText = selected.Count > 1 
+                ? $"{selected.Count} gambar dipindahkan turun." 
+                : $"Gambar '{selected[0].FileName}' dipindahkan turun.";
+        }
+
+        public void SelectOnly(ImageItem item)
+        {
+            foreach (var img in ImageList)
+            {
+                img.IsSelected = (img == item);
+            }
+            SelectedImage = item;
+        }
+
+        public void DeselectAll()
+        {
+            foreach (var img in ImageList)
+            {
+                img.IsSelected = false;
+            }
+            SelectedImage = null;
         }
 
         private List<ImageItem>? _dragInitialState;
 
-        public void StartLiveDrag(ImageItem sourceItem)
+        public void StartLiveBatchDrag(List<ImageItem> items)
         {
             try
             {
-                if (sourceItem == null) return;
+                if (items == null || items.Count == 0) return;
                 _dragInitialState = new List<ImageItem>(ImageList);
             }
             catch { }
         }
 
-        public void LiveReorderImage(ImageItem sourceItem, int targetIndex)
+        public void LiveReorderBatch(List<ImageItem> draggedItems, ImageItem anchorItem, ImageItem destinationItem)
         {
-            if (sourceItem == null) return;
+            if (draggedItems == null || draggedItems.Count == 0 || anchorItem == null || destinationItem == null) return;
+            if (draggedItems.Contains(destinationItem)) return;
 
             try
             {
-                int oldIndex = ImageList.IndexOf(sourceItem);
-                if (oldIndex < 0 || targetIndex < 0 || targetIndex >= ImageList.Count || oldIndex == targetIndex) return;
+                int anchorIndex = ImageList.IndexOf(anchorItem);
+                int destIndex = ImageList.IndexOf(destinationItem);
+                if (anchorIndex < 0 || destIndex < 0) return;
 
-                ImageList.Move(oldIndex, targetIndex);
-                SelectedImage = sourceItem;
+                bool isMovingDown = destIndex > anchorIndex;
+
+                var orderedDragged = ImageList.Where(x => draggedItems.Contains(x)).ToList();
+                var remaining = ImageList.Where(x => !draggedItems.Contains(x)).ToList();
+
+                int destIndexInRemaining = remaining.IndexOf(destinationItem);
+                if (destIndexInRemaining < 0) return;
+
+                int insertIndex = isMovingDown ? destIndexInRemaining + 1 : destIndexInRemaining;
+                remaining.InsertRange(insertIndex, orderedDragged);
+
+                for (int i = 0; i < remaining.Count; i++)
+                {
+                    var item = remaining[i];
+                    int currentIndex = ImageList.IndexOf(item);
+                    if (currentIndex != i)
+                    {
+                        ImageList.Move(currentIndex, i);
+                    }
+                }
+
+                // Preserve selection highlight on all dragged items
+                foreach (var item in draggedItems)
+                {
+                    item.IsSelected = true;
+                }
             }
             catch
             {
@@ -498,7 +587,7 @@ namespace AutoDocxGenerator.ViewModels
             }
         }
 
-        public void CommitLiveDrag(ImageItem sourceItem)
+        public void CommitLiveBatchDrag(List<ImageItem> draggedItems)
         {
             try
             {
@@ -510,16 +599,37 @@ namespace AutoDocxGenerator.ViewModels
                     _dragInitialState = null;
                 }
 
-                if (sourceItem != null)
+                if (draggedItems != null && draggedItems.Count > 0)
                 {
-                    int finalIndex = ImageList.IndexOf(sourceItem);
-                    if (finalIndex >= 0)
+                    foreach (var item in draggedItems)
                     {
-                        StatusText = $"Urutan gambar diubah. '{sourceItem.FileName}' dipindahkan ke posisi {finalIndex + 1}.";
+                        item.IsSelected = true;
                     }
+
+                    StatusText = draggedItems.Count > 1
+                        ? $"Urutan {draggedItems.Count} gambar berhasil dipindahkan."
+                        : $"Urutan gambar '{draggedItems[0].FileName}' berhasil dipindahkan.";
                 }
             }
             catch { }
+        }
+
+        public void StartLiveDrag(ImageItem sourceItem)
+        {
+            StartLiveBatchDrag(new List<ImageItem> { sourceItem });
+        }
+
+        public void LiveReorderImage(ImageItem sourceItem, int targetIndex)
+        {
+            if (targetIndex >= 0 && targetIndex < ImageList.Count)
+            {
+                LiveReorderBatch(new List<ImageItem> { sourceItem }, sourceItem, ImageList[targetIndex]);
+            }
+        }
+
+        public void CommitLiveDrag(ImageItem sourceItem)
+        {
+            CommitLiveBatchDrag(new List<ImageItem> { sourceItem });
         }
 
         [RelayCommand]
