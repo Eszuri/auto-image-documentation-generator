@@ -1,6 +1,6 @@
-# 📄 Dokumentasi Gambar Generator v1.0.0
+# 📄 Dokumentasi Gambar Generator v1.0.1
 
-[![Version 1.0.0](https://img.shields.io/badge/Versi-1.0.0-007ACC?style=for-the-badge&logo=visualstudio)](README.md)
+[![Version 1.0.1](https://img.shields.io/badge/Versi-1.0.1-007ACC?style=for-the-badge&logo=visualstudio)](README.md)
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
 [![WPF](https://img.shields.io/badge/Tampilan-WPF-0078D4?style=for-the-badge&logo=windows)](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/)
 [![OpenXML](https://img.shields.io/badge/Engine-OpenXML_SDK_v3-008080?style=for-the-badge)](https://github.com/dotnet/Open-XML-SDK)
@@ -103,9 +103,9 @@ AutoDocxGenerator/
 ## 🤖 CI/CD & Installer Setup Wizard
 
 Proyek ini dilengkapi dengan script **Inno Setup** (`installer.iss`) dan **GitHub Actions** (`.github/workflows/build-and-release.yml`) untuk otomatisasi pembentukan installer:
-- **`DokumentasiGambarGenerator-v1.0.0-Setup.exe`**: File Wizard Penginstal Windows resmi yang membuat pintasan Start Menu, Desktop, serta mendaftarkan opsi menu klik-kanan (*Context Menu*) Explorer secara otomatis.
+- **`DokumentasiGambarGenerator-v1.0.1-Setup.exe`**: File Wizard Penginstal Windows resmi yang membuat pintasan Start Menu, Desktop, serta mendaftarkan opsi menu klik-kanan (*Context Menu*) Explorer secara otomatis.
 - **`AutoDocxGenerator-win-x64-Portable.zip`**: Versi Portable tanpa penginstalan.
-- **Rilis Otomatis GitHub**: Setiap kali tag versi (`v1.0.0`) di-push ke repositori, GitHub Actions akan otomatis mengompilasi biner .NET 8, membangun file installer Setup Wizard `.exe`, dan mempublikasikannya ke halaman **GitHub Releases**.
+- **Rilis Otomatis GitHub**: Setiap kali tag versi (`v1.0.1`) di-push ke repositori, GitHub Actions akan otomatis mengompilasi biner .NET 8, membangun file installer Setup Wizard `.exe`, dan mempublikasikannya ke halaman **GitHub Releases**.
 
 ---
 

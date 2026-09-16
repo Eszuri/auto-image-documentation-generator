@@ -25,4 +25,4 @@ if %errorlevel% neq 0 (
     exit /b %errorlevel%
 )
 
-echo [SUKSES] File installer setup_output\DokumentasiGambarGenerator-v1.0.0-Setup.exe berhasil dibuat.
+echo [SUKSES] File installer setup_output\DokumentasiGambarGenerator-v1.0.1-Setup.exe berhasil dibuat.

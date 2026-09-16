@@ -2,7 +2,7 @@
 ; ====================================================
 
 #define MyAppName "Dokumentasi Gambar Generator"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "Antigravity"
 #define MyAppExeName "AutoDocxGenerator.exe"
 
@@ -15,7 +15,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 OutputDir=setup_output
-OutputBaseFilename=DokumentasiGambarGenerator-v1.0.0-Setup
+OutputBaseFilename=DokumentasiGambarGenerator-v1.0.1-Setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern

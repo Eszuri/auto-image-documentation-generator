@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:AutoDocxGenerator.ViewModels"
         mc:Ignorable="d"
-        Title="Dokumentasi Gambar Generator v1.0.0" Height="790" Width="1140"
+        Title="Dokumentasi Gambar Generator v1.0.1" Height="790" Width="1140"
         MinHeight="700" MinWidth="940"
         Icon="app_icon.png"
         WindowStartupLocation="CenterScreen"
@@ -350,7 +350,7 @@
                 </Grid.ColumnDefinitions>
                 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="📄 Dokumentasi Gambar Generator v1.0.0" 
+                    <TextBlock Text="📄 Dokumentasi Gambar Generator v1.0.1" 
                                Foreground="White" FontSize="19" FontWeight="Bold" />
                     <TextBlock Text="Konversi &amp; tata letak banyak gambar ke dokumen Microsoft Word secara otomatis" 
                                Foreground="#94A3B8" FontSize="12" Margin="0,3,0,0" />

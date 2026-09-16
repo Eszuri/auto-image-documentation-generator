@@ -57,5 +57,5 @@ if %errorlevel% neq 0 (
 echo.
 echo ========================================================
 echo BERHASIL! File Setup Installer resmi telah dibuat:
-echo setup_output\DokumentasiGambarGenerator-v1.0.0-Setup.exe
+echo setup_output\DokumentasiGambarGenerator-v1.0.1-Setup.exe
 echo ========================================================

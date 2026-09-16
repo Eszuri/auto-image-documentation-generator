@@ -19,4 +19,4 @@ else
 fi
 
 "$ISCC_CMD" installer.iss
-echo "[SUKSES] File installer setup_output/DokumentasiGambarGenerator-v1.0.0-Setup.exe berhasil dibuat."
+echo "[SUKSES] File installer setup_output/DokumentasiGambarGenerator-v1.0.1-Setup.exe berhasil dibuat."

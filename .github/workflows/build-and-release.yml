@@ -59,7 +59,7 @@ jobs:
         with:
           name: DokumentasiGambarGenerator-Release
           path: |
-            ./setup_output/DokumentasiGambarGenerator-v1.0.0-Setup.exe
+            ./setup_output/*.exe
             ./AutoDocxGenerator-win-x64-Portable.zip
           retention-days: 7
 
@@ -68,7 +68,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            ./setup_output/DokumentasiGambarGenerator-v1.0.0-Setup.exe
+            ./setup_output/*.exe
             ./AutoDocxGenerator-win-x64-Portable.zip
           name: Release ${{ github.ref_name }}
           body: |
@@ -77,7 +77,7 @@ jobs:
             Aplikasi desktop native Windows (.NET 8.0 WPF) untuk otomatisasi kompilasi dan tata letak gambar ke dokumen Word (`.docx`).
 
             ### 📦 Pilihan Unduhan:
-            - **`DokumentasiGambarGenerator-v1.0.0-Setup.exe`** ⭐ *(Disarankan)*: File Installer Setup Wizard resmi Windows (Otomatis membuat pintasan Start Menu, Desktop, dan pendaftaran Context Menu).
+            - **`DokumentasiGambarGenerator-Setup.exe`** ⭐ *(Disarankan)*: File Installer Setup Wizard resmi Windows (Otomatis membuat pintasan Start Menu, Desktop, dan pendaftaran Context Menu).
             - **`AutoDocxGenerator-win-x64-Portable.zip`**: Versi Portable (ekstrak dan langsung jalankan tanpa penginstalan).
 
             ### 🌟 Fitur Utama:
