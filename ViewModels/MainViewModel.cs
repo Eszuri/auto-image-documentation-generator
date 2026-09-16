@@ -11,7 +11,6 @@ using AutoDocxGenerator.Models;
 using AutoDocxGenerator.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
 using MessageBox = System.Windows.MessageBox;
 using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
@@ -41,8 +40,6 @@ namespace AutoDocxGenerator.ViewModels
         [ObservableProperty]
         private double _imageDimensionValue = 15.0;
 
-        public double ImageWidthValue { get => ImageDimensionValue; set => ImageDimensionValue = value; }
-
         [ObservableProperty]
         private int _selectedUnitIndex = 0; // 0 = cm, 1 = inch (")
 
@@ -57,8 +54,6 @@ namespace AutoDocxGenerator.ViewModels
 
         [ObservableProperty]
         private string _imageDimensionDisplayText = "15.0 cm";
-
-        public string ImageWidthDisplayText { get => ImageDimensionDisplayText; set => ImageDimensionDisplayText = value; }
 
         [ObservableProperty]
         private int _selectedLayoutIndex = 0; // 0 = Left-to-right wrap, 1 = 1/row centered, 2 = 1/page break
@@ -101,12 +96,6 @@ namespace AutoDocxGenerator.ViewModels
 
         [ObservableProperty]
         private bool _isShortcutsHelpOpen;
-
-        [ObservableProperty]
-        private bool _canUndo;
-
-        [ObservableProperty]
-        private bool _canRedo;
 
         [ObservableProperty]
         private int _previewColumns = 4;
@@ -663,7 +652,6 @@ namespace AutoDocxGenerator.ViewModels
                 {
                     _undoStack.Push(_dragInitialState);
                     _redoStack.Clear();
-                    UpdateUndoRedoState();
                     _dragInitialState = null;
                 }
 
@@ -682,23 +670,6 @@ namespace AutoDocxGenerator.ViewModels
             catch { }
         }
 
-        public void StartLiveDrag(ImageItem sourceItem)
-        {
-            StartLiveBatchDrag(new List<ImageItem> { sourceItem });
-        }
-
-        public void LiveReorderImage(ImageItem sourceItem, int targetIndex)
-        {
-            if (targetIndex >= 0 && targetIndex < ImageList.Count)
-            {
-                LiveReorderBatch(new List<ImageItem> { sourceItem }, sourceItem, ImageList[targetIndex]);
-            }
-        }
-
-        public void CommitLiveDrag(ImageItem sourceItem)
-        {
-            CommitLiveBatchDrag(new List<ImageItem> { sourceItem });
-        }
 
         [RelayCommand]
         private void BrowseOutputPath()
@@ -883,13 +854,6 @@ namespace AutoDocxGenerator.ViewModels
         {
             _undoStack.Push(new List<ImageItem>(ImageList));
             _redoStack.Clear();
-            UpdateUndoRedoState();
-        }
-
-        private void UpdateUndoRedoState()
-        {
-            CanUndo = _undoStack.Count > 0;
-            CanRedo = _redoStack.Count > 0;
         }
 
         [RelayCommand]
@@ -906,7 +870,6 @@ namespace AutoDocxGenerator.ViewModels
                 ImageList.Add(item);
             }
 
-            UpdateUndoRedoState();
             StatusText = "Batal tindakan (Undo) berhasil.";
         }
 
@@ -924,7 +887,6 @@ namespace AutoDocxGenerator.ViewModels
                 ImageList.Add(item);
             }
 
-            UpdateUndoRedoState();
             StatusText = "Ulangi tindakan (Redo) berhasil.";
         }
     }

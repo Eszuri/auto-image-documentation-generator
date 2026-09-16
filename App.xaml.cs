@@ -46,7 +46,7 @@ namespace AutoDocxGenerator
 
                 if (e.Args.Contains("--unregister-context-menu", StringComparer.OrdinalIgnoreCase))
                 {
-                    bool success = contextMenuService.UnregisterContextMenu();
+                    contextMenuService.UnregisterContextMenu();
                     using var tray = new TrayNotificationService();
                     await tray.ShowCompletionNotificationAsync(string.Empty, 0);
                     Shutdown();
