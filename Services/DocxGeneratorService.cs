@@ -83,95 +83,66 @@ namespace AutoDocxGenerator.Services
                 double targetDimensionInches = isInch ? dimensionValue : (dimensionValue / 2.54);
                 int totalImages = images.Count;
 
+                Paragraph? autoFlowParagraph = null;
                 if (layoutMode == LayoutMode.AutoFlowLeftToRight)
                 {
-                    var currentParagraph = new Paragraph(
+                    autoFlowParagraph = new Paragraph(
                         new ParagraphProperties(
                             new Justification { Val = JustificationValues.Left },
                             new SpacingBetweenLines { After = "120", Before = "120", Line = "280", LineRule = LineSpacingRuleValues.Auto }
                         )
                     );
-                    body.AppendChild(currentParagraph);
-
-                    for (int i = 0; i < totalImages; i++)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-
-                        var item = images[i];
-                        string relationshipId = AddImagePart(mainPart, item.FilePath);
-
-                        var (dpiX, dpiY) = GetImageDpi(item.FilePath);
-                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetDimensionInches, dimensionMode, dpiX, dpiY);
-
-                        var drawing = CreateDrawingElement(relationshipId, item.FileName, cx, cy, i + 1);
-
-                        currentParagraph.AppendChild(new Run(drawing));
-
-                        if (i < totalImages - 1)
-                        {
-                            currentParagraph.AppendChild(new Run(new Text(" ") { Space = SpaceProcessingModeValues.Preserve }));
-                        }
-
-                        progress?.Report((int)(((i + 1) / (double)totalImages) * 100));
-                    }
+                    body.AppendChild(autoFlowParagraph);
                 }
-                else if (layoutMode == LayoutMode.OnePerRowCentered)
+
+                for (int i = 0; i < totalImages; i++)
                 {
-                    for (int i = 0; i < totalImages; i++)
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    var item = images[i];
+                    string relationshipId = AddImagePart(mainPart, item.FilePath);
+
+                    var (dpiX, dpiY) = GetImageDpi(item.FilePath);
+                    var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetDimensionInches, dimensionMode, dpiX, dpiY);
+
+                    var drawing = CreateDrawingElement(relationshipId, item.FileName, cx, cy, i + 1);
+
+                    switch (layoutMode)
                     {
-                        cancellationToken.ThrowIfCancellationRequested();
+                        case LayoutMode.AutoFlowLeftToRight:
+                            autoFlowParagraph!.AppendChild(new Run(drawing));
+                            if (i < totalImages - 1)
+                            {
+                                autoFlowParagraph.AppendChild(new Run(new Text(" ") { Space = SpaceProcessingModeValues.Preserve }));
+                            }
+                            break;
 
-                        var item = images[i];
-                        string relationshipId = AddImagePart(mainPart, item.FilePath);
+                        case LayoutMode.OnePerRowCentered:
+                            body.AppendChild(new Paragraph(
+                                new ParagraphProperties(
+                                    new Justification { Val = JustificationValues.Center },
+                                    new SpacingBetweenLines { After = "120", Before = "120" }
+                                ),
+                                new Run(drawing)
+                            ));
+                            break;
 
-                        var (dpiX, dpiY) = GetImageDpi(item.FilePath);
-                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetDimensionInches, dimensionMode, dpiX, dpiY);
-
-                        var drawing = CreateDrawingElement(relationshipId, item.FileName, cx, cy, i + 1);
-
-                        var para = new Paragraph(
-                            new ParagraphProperties(
-                                new Justification { Val = JustificationValues.Center },
-                                new SpacingBetweenLines { After = "120", Before = "120" }
-                            ),
-                            new Run(drawing)
-                        );
-
-                        body.AppendChild(para);
-                        progress?.Report((int)(((i + 1) / (double)totalImages) * 100));
+                        case LayoutMode.OnePerPageWithBreak:
+                            body.AppendChild(new Paragraph(
+                                new ParagraphProperties(
+                                    new Justification { Val = JustificationValues.Center },
+                                    new SpacingBetweenLines { After = "120", Before = "120" }
+                                ),
+                                new Run(drawing)
+                            ));
+                            if (i < totalImages - 1)
+                            {
+                                body.AppendChild(new Paragraph(new Run(new Break { Type = BreakValues.Page })));
+                            }
+                            break;
                     }
-                }
-                else if (layoutMode == LayoutMode.OnePerPageWithBreak)
-                {
-                    for (int i = 0; i < totalImages; i++)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
 
-                        var item = images[i];
-                        string relationshipId = AddImagePart(mainPart, item.FilePath);
-
-                        var (dpiX, dpiY) = GetImageDpi(item.FilePath);
-                        var (cx, cy) = CalculateEmus(item.OriginalWidth, item.OriginalHeight, targetDimensionInches, dimensionMode, dpiX, dpiY);
-
-                        var drawing = CreateDrawingElement(relationshipId, item.FileName, cx, cy, i + 1);
-
-                        var para = new Paragraph(
-                            new ParagraphProperties(
-                                new Justification { Val = JustificationValues.Center },
-                                new SpacingBetweenLines { After = "120", Before = "120" }
-                            ),
-                            new Run(drawing)
-                        );
-
-                        body.AppendChild(para);
-
-                        if (i < totalImages - 1)
-                        {
-                            body.AppendChild(new Paragraph(new Run(new Break { Type = BreakValues.Page })));
-                        }
-
-                        progress?.Report((int)(((i + 1) / (double)totalImages) * 100));
-                    }
+                    progress?.Report((int)(((i + 1) / (double)totalImages) * 100));
                 }
 
                 mainPart.Document.Save();

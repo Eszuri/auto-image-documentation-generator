@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using AutoDocxGenerator.Services;
 using AutoDocxGenerator.ViewModels;
 using DragDrop = System.Windows.DragDrop;
 using DragDropEffects = System.Windows.DragDropEffects;
@@ -71,14 +72,7 @@ namespace AutoDocxGenerator
                 var paths = e.Data.GetData(System.Windows.DataFormats.FileDrop) as string[];
                 if (paths != null && paths.Length > 0 && DataContext is MainViewModel vm)
                 {
-                    var extensions = new[] { ".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif" };
-                    var imageFiles = paths
-                        .SelectMany(p => Directory.Exists(p)
-                            ? Directory.EnumerateFiles(p, "*.*", SearchOption.TopDirectoryOnly)
-                            : new[] { p })
-                        .Where(f => File.Exists(f) && extensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
-                        .ToList();
-
+                    var imageFiles = SingleInstanceService.ParseImageFilePaths(paths);
                     if (imageFiles.Count > 0)
                     {
                         vm.AddImageFiles(imageFiles);

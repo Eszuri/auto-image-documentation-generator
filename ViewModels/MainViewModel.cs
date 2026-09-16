@@ -315,39 +315,19 @@ namespace AutoDocxGenerator.ViewModels
             }
         }
 
-        [RelayCommand]
-        private void DecreaseWidth()
+        private void AdjustDimension(double stepMultiplier)
         {
-            double step = SelectedUnitIndex == 1 ? 0.1 : 0.5;
-            double newValue = ImageDimensionValue - step;
-            if (SelectedUnitIndex == 1)
-            {
-                newValue = Math.Round(newValue, 2);
-            }
-            else
-            {
-                newValue = Math.Round(newValue, 1);
-            }
-
-            ImageDimensionValue = Math.Max(SliderMinimum, newValue);
-        }
-
-        [RelayCommand]
-        private void IncreaseWidth()
-        {
-            double step = SelectedUnitIndex == 1 ? 0.1 : 0.5;
+            double step = (SelectedUnitIndex == 1 ? 0.1 : 0.5) * stepMultiplier;
             double newValue = ImageDimensionValue + step;
-            if (SelectedUnitIndex == 1)
-            {
-                newValue = Math.Round(newValue, 2);
-            }
-            else
-            {
-                newValue = Math.Round(newValue, 1);
-            }
-
-            ImageDimensionValue = Math.Min(SliderMaximum, newValue);
+            newValue = SelectedUnitIndex == 1 ? Math.Round(newValue, 2) : Math.Round(newValue, 1);
+            ImageDimensionValue = Math.Clamp(newValue, SliderMinimum, SliderMaximum);
         }
+
+        [RelayCommand]
+        private void DecreaseWidth() => AdjustDimension(-1.0);
+
+        [RelayCommand]
+        private void IncreaseWidth() => AdjustDimension(1.0);
 
         [RelayCommand]
         private void AddFiles()
@@ -355,7 +335,7 @@ namespace AutoDocxGenerator.ViewModels
             var dialog = new OpenFileDialog
             {
                 Title = "Pilih File Gambar",
-                Filter = "File Gambar (*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif|Semua File (*.*)|*.*",
+                Filter = ImageItem.FileFilter,
                 Multiselect = true
             };
 
@@ -375,13 +355,8 @@ namespace AutoDocxGenerator.ViewModels
 
             if (dialog.ShowDialog() == true)
             {
-                var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-                {
-                    ".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif"
-                };
-
                 var files = Directory.EnumerateFiles(dialog.FolderName, "*.*", SearchOption.TopDirectoryOnly)
-                    .Where(f => extensions.Contains(Path.GetExtension(f)))
+                    .Where(f => ImageItem.SupportedExtensions.Contains(Path.GetExtension(f)))
                     .OrderBy(f => f)
                     .ToArray();
 
@@ -465,14 +440,20 @@ namespace AutoDocxGenerator.ViewModels
             }
         }
 
-        [RelayCommand]
-        private void RemoveSelected()
+        private List<ImageItem> GetSelectedOrActiveImages()
         {
             var selected = ImageList.Where(i => i.IsSelected).ToList();
             if (selected.Count == 0 && SelectedImage != null)
             {
                 selected.Add(SelectedImage);
             }
+            return selected;
+        }
+
+        [RelayCommand]
+        private void RemoveSelected()
+        {
+            var selected = GetSelectedOrActiveImages();
             if (selected.Count == 0) return;
 
             SaveStateForUndo();
@@ -514,11 +495,7 @@ namespace AutoDocxGenerator.ViewModels
         [RelayCommand]
         private void MoveUp()
         {
-            var selected = ImageList.Where(i => i.IsSelected).ToList();
-            if (selected.Count == 0 && SelectedImage != null)
-            {
-                selected.Add(SelectedImage);
-            }
+            var selected = GetSelectedOrActiveImages();
             if (selected.Count == 0) return;
 
             // Check if first selected item is already at index 0
@@ -543,11 +520,7 @@ namespace AutoDocxGenerator.ViewModels
         [RelayCommand]
         private void MoveDown()
         {
-            var selected = ImageList.Where(i => i.IsSelected).ToList();
-            if (selected.Count == 0 && SelectedImage != null)
-            {
-                selected.Add(SelectedImage);
-            }
+            var selected = GetSelectedOrActiveImages();
             if (selected.Count == 0) return;
 
             // Check if last selected item is already at the bottom

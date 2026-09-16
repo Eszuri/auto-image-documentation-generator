@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using AutoDocxGenerator.Models;
 
 namespace AutoDocxGenerator.Services
 {
@@ -110,11 +111,6 @@ namespace AutoDocxGenerator.Services
 
         public static List<string> ParseImageFilePaths(string[] args)
         {
-            var validExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                ".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif"
-            };
-
             var paths = new List<string>();
 
             foreach (var arg in args)
@@ -122,7 +118,7 @@ namespace AutoDocxGenerator.Services
                 if (string.IsNullOrWhiteSpace(arg) || arg.StartsWith("-")) continue;
 
                 string cleaned = arg.Trim('"');
-                if (File.Exists(cleaned) && validExtensions.Contains(Path.GetExtension(cleaned)))
+                if (File.Exists(cleaned) && ImageItem.SupportedExtensions.Contains(Path.GetExtension(cleaned)))
                 {
                     if (!paths.Contains(cleaned, StringComparer.OrdinalIgnoreCase))
                     {
@@ -132,7 +128,7 @@ namespace AutoDocxGenerator.Services
                 else if (Directory.Exists(cleaned))
                 {
                     var files = Directory.EnumerateFiles(cleaned, "*.*", SearchOption.TopDirectoryOnly)
-                        .Where(f => validExtensions.Contains(Path.GetExtension(f)))
+                        .Where(f => ImageItem.SupportedExtensions.Contains(Path.GetExtension(f)))
                         .OrderBy(f => f);
 
                     foreach (var file in files)

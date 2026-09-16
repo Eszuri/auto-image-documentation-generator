@@ -7,6 +7,13 @@ namespace AutoDocxGenerator.Models
 {
     public partial class ImageItem : ObservableObject
     {
+        public static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif"
+        };
+
+        public const string FileFilter = "File Gambar (*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif|Semua File (*.*)|*.*";
+
         [ObservableProperty]
         private string _filePath = string.Empty;
 

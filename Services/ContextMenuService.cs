@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using AutoDocxGenerator.Models;
 using Microsoft.Win32;
 
 namespace AutoDocxGenerator.Services
@@ -14,7 +15,6 @@ namespace AutoDocxGenerator.Services
 
     public class ContextMenuService : IContextMenuService
     {
-        private static readonly string[] SupportedExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".webp", ".gif" };
         private const string KeyName = "DokumentasiGambarAutoGenerator";
         private const string MenuTitle = "📄 Buat Dokumentasi DOCX";
 
@@ -40,7 +40,7 @@ namespace AutoDocxGenerator.Services
 
                 string commandString = $"\"{exePath}\" --silent \"%1\"";
 
-                foreach (var ext in SupportedExtensions)
+                foreach (var ext in ImageItem.SupportedExtensions)
                 {
                     string subKeyPath = $@"Software\Classes\SystemFileAssociations\{ext}\shell\{KeyName}";
                     using var shellKey = Registry.CurrentUser.CreateSubKey(subKeyPath);
@@ -68,7 +68,7 @@ namespace AutoDocxGenerator.Services
         {
             try
             {
-                foreach (var ext in SupportedExtensions)
+                foreach (var ext in ImageItem.SupportedExtensions)
                 {
                     string subKeyPath = $@"Software\Classes\SystemFileAssociations\{ext}\shell\{KeyName}";
                     try

@@ -478,11 +478,6 @@
                                                         <Setter Property="BorderBrush" Value="#3B82F6" />
                                                         <Setter Property="BorderThickness" Value="2.5" />
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
-                                                        <Setter Property="Background" Value="#172554" />
-                                                        <Setter Property="BorderBrush" Value="#3B82F6" />
-                                                        <Setter Property="BorderThickness" Value="2.5" />
-                                                    </DataTrigger>
                                                     <MultiDataTrigger>
                                                         <MultiDataTrigger.Conditions>
                                                             <Condition Binding="{Binding IsSelected}" Value="True" />
