@@ -9,7 +9,7 @@
         MinHeight="700" MinWidth="940"
         Icon="app_icon.png"
         WindowStartupLocation="CenterScreen"
-        Background="#F8FAFC"
+        Background="#0B1120"
         AllowDrop="True"
         Drop="Window_Drop"
         DragOver="Window_DragOver">
@@ -75,7 +75,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
                             <Border.Effect>
-                                <DropShadowEffect x:Name="shadow" Color="#2563EB" BlurRadius="6" ShadowDepth="2" Opacity="0.25" />
+                                <DropShadowEffect x:Name="shadow" Color="#2563EB" BlurRadius="8" ShadowDepth="2" Opacity="0.35" />
                             </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -87,8 +87,8 @@
                                 <Setter Property="Background" Value="#1E40AF" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#94A3B8" />
-                                <Setter Property="Foreground" Value="#E2E8F0" />
+                                <Setter Property="Background" Value="#334155" />
+                                <Setter Property="Foreground" Value="#64748B" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -128,15 +128,15 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Style Button Secondary (Animated Hover Lift & Smooth Borders) -->
+        <!-- Style Button Secondary (Dark Theme with Subtle Slate Lift & Borders) -->
         <Style x:Key="SecondaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#F1F5F9" />
-            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="Background" Value="#1E293B" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Padding" Value="10,6" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderBrush" Value="#334155" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
             <Setter Property="RenderTransform">
@@ -152,12 +152,15 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#FFFFFF" />
+                                <Setter Property="Background" Value="#334155" />
                                 <Setter Property="BorderBrush" Value="#3B82F6" />
-                                <Setter Property="Foreground" Value="#1D4ED8" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#0F172A" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45" />
+                                <Setter Property="Opacity" Value="0.4" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -184,6 +187,148 @@
                 </EventTrigger>
             </Style.Triggers>
         </Style>
+
+        <!-- Dark TextBox Style -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#0F172A" />
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="BorderBrush" Value="#334155" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CaretBrush" Value="#60A5FA" />
+            <Setter Property="SelectionBrush" Value="#2563EB" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#475569" />
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3B82F6" />
+                                <Setter TargetName="border" Property="Background" Value="#0B1120" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark ComboBox ToggleButton -->
+        <ControlTemplate x:Key="DarkComboBoxToggleButton" TargetType="ToggleButton">
+            <Border x:Name="templateRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                <Grid SnapsToDevicePixels="True">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="24" />
+                    </Grid.ColumnDefinitions>
+                    <Path x:Name="arrow" Grid.Column="1" Data="M 0 0 L 4 4 L 8 0 Z" Fill="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True" />
+                </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="templateRoot" Property="BorderBrush" Value="#475569" />
+                    <Setter TargetName="templateRoot" Property="Background" Value="#1E293B" />
+                    <Setter TargetName="arrow" Property="Fill" Value="#E2E8F0" />
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="templateRoot" Property="BorderBrush" Value="#3B82F6" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Dark ComboBox Style -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#0F172A" />
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="BorderBrush" Value="#334155" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="MaxDropDownHeight" Value="320" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid x:Name="templateRoot" SnapsToDevicePixels="True">
+                            <ToggleButton x:Name="toggleButton" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" ClickMode="Press" Focusable="False" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Template="{StaticResource DarkComboBoxToggleButton}" />
+                            <ContentPresenter x:Name="contentPresenter" Content="{TemplateBinding SelectionBoxItem}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" PlacementTarget="{Binding ElementName=templateRoot}" Placement="Bottom" PopupAnimation="Slide">
+                                <Border x:Name="dropDownBorder" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" MinWidth="{Binding ActualWidth, ElementName=templateRoot}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,4,0,0" Padding="2">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="4" Opacity="0.5" />
+                                    </Border.Effect>
+                                    <ScrollViewer x:Name="DropDownScrollViewer" CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark ComboBoxItem Style -->
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True" Margin="2,1" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#334155" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#2563EB" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark ScrollBar Style -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid x:Name="Bg" SnapsToDevicePixels="true">
+                            <Track x:Name="PART_Track" IsDirectionReversed="true">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border CornerRadius="4" Background="#475569" Margin="1" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter Property="Background" TargetName="Bg" Value="#1E293B" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid PreviewMouseLeftButtonDown="Container_PreviewMouseLeftButtonDown">
@@ -197,7 +342,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header Banner -->
-        <Border Grid.Row="0" Background="#0F172A" Padding="24,16">
+        <Border Grid.Row="0" Background="#0F172A" Padding="24,16" BorderBrush="#1E293B" BorderThickness="0,0,0,1">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -251,14 +396,23 @@
                 </WrapPanel>
 
                 <!-- ListView or Drop Area -->
-                <Border Grid.Row="1" Background="White" CornerRadius="10" BorderBrush="#E2E8F0" BorderThickness="1">
+                <Border Grid.Row="1" Background="#1E293B" CornerRadius="10" BorderBrush="#334155" BorderThickness="1">
                     <Grid>
                         <!-- Empty Drop Hint -->
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" 
-                                    Visibility="{Binding ImageList.Count, Converter={StaticResource BoolToVisConverter}, ConverterParameter=Invert}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ImageList.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
                             <TextBlock Text="📥" FontSize="44" HorizontalAlignment="Center" Margin="0,0,0,8" />
                             <TextBlock Text="Tarik &amp; Lepaskan (Drag &amp; Drop) File / Folder Gambar ke Sini" 
-                                       FontSize="14" FontWeight="SemiBold" Foreground="#475569" HorizontalAlignment="Center" />
+                                       FontSize="14" FontWeight="SemiBold" Foreground="#CBD5E1" HorizontalAlignment="Center" />
                             <TextBlock Text="Atau klik tombol 'Tambah File' / 'Tambah Folder' di atas" 
                                        FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,4,0,0" />
                         </StackPanel>
@@ -306,32 +460,27 @@
                                     <Border Height="{Binding DataContext.GridCardHeight, RelativeSource={RelativeSource AncestorType=ListView}}" 
                                             HorizontalAlignment="Stretch"
                                             Margin="4" CornerRadius="8"
-                                            Cursor="Hand" ToolTip="Geser &amp; lepas (Drag &amp; Drop) untuk mengubah urutan (bisa pilih banyak dengan Ctrl/Shift) | Double-klik untuk zoom | Klik untuk memilih">
-                                        <Border.InputBindings>
-                                            <MouseBinding MouseAction="LeftDoubleClick" 
-                                                          Command="{Binding DataContext.OpenPreviewModalCommand, RelativeSource={RelativeSource AncestorType=ListView}}" 
-                                                          CommandParameter="{Binding}" />
-                                        </Border.InputBindings>
+                                            Cursor="Hand" ToolTip="Geser &amp; lepas (Drag &amp; Drop) untuk mengubah urutan (bisa pilih banyak dengan Ctrl/Shift) | Klik ikon 🔍 untuk pratinjau | Klik untuk memilih">
                                         <Border.Style>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#F8FAFC" />
-                                                <Setter Property="BorderBrush" Value="#E2E8F0" />
+                                                <Setter Property="Background" Value="#0F172A" />
+                                                <Setter Property="BorderBrush" Value="#334155" />
                                                 <Setter Property="BorderThickness" Value="1.5" />
                                                 <Style.Triggers>
-                                                    <!-- Hover: subtle gray background and slightly darker border -->
+                                                    <!-- Hover: subtle slate highlight and slightly clearer border -->
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter Property="Background" Value="#E2E8F0" />
-                                                        <Setter Property="BorderBrush" Value="#CBD5E1" />
+                                                        <Setter Property="Background" Value="#1E293B" />
+                                                        <Setter Property="BorderBrush" Value="#475569" />
                                                     </Trigger>
                                                     <!-- Permanent Selection Highlight: Active & Inactive -->
                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="Background" Value="#EFF6FF" />
-                                                        <Setter Property="BorderBrush" Value="#2563EB" />
+                                                        <Setter Property="Background" Value="#172554" />
+                                                        <Setter Property="BorderBrush" Value="#3B82F6" />
                                                         <Setter Property="BorderThickness" Value="2.5" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
-                                                        <Setter Property="Background" Value="#EFF6FF" />
-                                                        <Setter Property="BorderBrush" Value="#2563EB" />
+                                                        <Setter Property="Background" Value="#172554" />
+                                                        <Setter Property="BorderBrush" Value="#3B82F6" />
                                                         <Setter Property="BorderThickness" Value="2.5" />
                                                     </DataTrigger>
                                                     <MultiDataTrigger>
@@ -339,39 +488,61 @@
                                                             <Condition Binding="{Binding IsSelected}" Value="True" />
                                                             <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsMouseOver}" Value="True" />
                                                         </MultiDataTrigger.Conditions>
-                                                        <Setter Property="Background" Value="#DBEAFE" />
-                                                        <Setter Property="BorderBrush" Value="#1D4ED8" />
+                                                        <Setter Property="Background" Value="#1E3A8A" />
+                                                        <Setter Property="BorderBrush" Value="#60A5FA" />
                                                     </MultiDataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <Grid Margin="6">
+                                        <Grid Margin="6,6,6,8">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="*" />
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
                                             </Grid.RowDefinitions>
                                             
-                                            <!-- Thumbnail with Zoom Icon & Selection Badge -->
+                                            <!-- Thumbnail with Zoom Button & Selection Badge -->
                                             <Grid Grid.Row="0">
-                                                <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2"/>
+                                                <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2,2,2,4"/>
                                                 <!-- Selection Checkmark Badge -->
-                                                <Border Background="#2563EB" CornerRadius="4" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="4,2" Margin="2"
+                                                <Border Background="#2563EB" CornerRadius="6" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="6,3" Margin="4"
                                                         Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisConverter}}">
-                                                    <TextBlock Text="✓" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                                    <TextBlock Text="✓" FontSize="11" FontWeight="Bold" Foreground="White"/>
                                                 </Border>
-                                                <!-- Zoom Indicator -->
-                                                <Border Background="#40000000" CornerRadius="4" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="4,2" Margin="2">
-                                                    <TextBlock Text="🔍" FontSize="10" Foreground="White"/>
-                                                </Border>
+                                                <!-- Zoom Button (Magnifying Glass) -->
+                                                <Button Command="{Binding DataContext.OpenPreviewModalCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Buka Pratinjau Resolusi Penuh"
+                                                        Cursor="Hand"
+                                                        Width="32" Height="32"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4"
+                                                        Focusable="False">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="BtnBorder" Background="#900F172A" BorderBrush="#475569" BorderThickness="1" CornerRadius="6">
+                                                                <TextBlock Text="🔍" FontSize="16" Foreground="#F8FAFC" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="BtnBorder" Property="Background" Value="#2563EB" />
+                                                                    <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#60A5FA" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsPressed" Value="True">
+                                                                    <Setter TargetName="BtnBorder" Property="Background" Value="#1D4ED8" />
+                                                                    <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#93C5FD" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
                                             </Grid>
                                             
                                             <!-- Name -->
                                             <TextBlock Grid.Row="1" Text="{Binding FileName}" FontSize="11" FontWeight="SemiBold" 
-                                                       Foreground="#1E293B" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+                                                       Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="2,4,2,2"/>
                                             
                                             <!-- Specs -->
-                                            <TextBlock Grid.Row="2" FontSize="10" Foreground="#64748B" Margin="0,2,0,0">
+                                            <TextBlock Grid.Row="2" FontSize="10" Foreground="#94A3B8" Margin="2,0,2,2">
                                                 <Run Text="{Binding OriginalWidth, Mode=OneWay}" /><Run Text="×" /><Run Text="{Binding OriginalHeight, Mode=OneWay}" /><Run Text=" • " /><Run Text="{Binding FileSizeText, Mode=OneWay}" />
                                             </TextBlock>
                                         </Grid>
@@ -384,14 +555,14 @@
             </Grid>
 
             <!-- Right Panel: Settings -->
-            <Border Grid.Column="2" Background="White" CornerRadius="10" BorderBrush="#E2E8F0" BorderThickness="1" Padding="16">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Border Grid.Column="2" Background="#1E293B" CornerRadius="10" BorderBrush="#334155" BorderThickness="1" Padding="16,16,14,16">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,2,0">
                     <StackPanel>
-                        <TextBlock Text="⚙️ Pengaturan Dokumen" FontSize="15" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,0,14" />
+                        <TextBlock Text="⚙️ Pengaturan Dokumen" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,16" />
 
                         <!-- Dimension Mode (Width vs Height) -->
-                        <TextBlock Text="📐 Mode Acuan Ukuran Gambar:" FontWeight="SemiBold" Foreground="#334155" FontSize="12" />
-                        <ComboBox SelectedIndex="{Binding SelectedDimensionModeIndex}" Margin="0,6,0,14" Padding="8,5" FontSize="12">
+                        <TextBlock Text="📐 Mode Acuan Ukuran Gambar:" FontWeight="SemiBold" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,6" />
+                        <ComboBox SelectedIndex="{Binding SelectedDimensionModeIndex}" Margin="0,0,0,14" Height="36" Padding="10,0" VerticalContentAlignment="Center" FontSize="12">
                             <ComboBoxItem Content="📏 Berdasarkan Lebar Gambar" />
                             <ComboBoxItem Content="📐 Berdasarkan Tinggi Gambar" />
                         </ComboBox>
@@ -402,8 +573,8 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding DimensionLabelText}" FontWeight="SemiBold" Foreground="#334155" FontSize="12" VerticalAlignment="Center" />
-                            <ComboBox Grid.Column="1" SelectedIndex="{Binding SelectedUnitIndex}" Width="85" Padding="6,3" FontSize="11">
+                            <TextBlock Grid.Column="0" Text="{Binding DimensionLabelText}" FontWeight="SemiBold" Foreground="#CBD5E1" FontSize="12" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" SelectedIndex="{Binding SelectedUnitIndex}" Width="85" Height="28" Padding="8,0" VerticalContentAlignment="Center" FontSize="11">
                                 <ComboBoxItem Content="cm" />
                                 <ComboBoxItem Content="inci (&quot;)" />
                             </ComboBox>
@@ -415,23 +586,23 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" Content="➖" Command="{Binding DecreaseWidthCommand}" Style="{StaticResource SecondaryButtonStyle}" Width="30" Height="30" Padding="0" Margin="0,0,6,0" ToolTip="Kurangi Ukuran Gambar" />
+                            <Button Grid.Column="0" Content="➖" Command="{Binding DecreaseWidthCommand}" Style="{StaticResource SecondaryButtonStyle}" Width="32" Height="32" Padding="0" Margin="0,0,8,0" ToolTip="Kurangi Ukuran Gambar" />
                             <Slider Grid.Column="1" Minimum="{Binding SliderMinimum}" Maximum="{Binding SliderMaximum}" Value="{Binding ImageDimensionValue}" TickFrequency="{Binding SliderTickFrequency}" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Content="➕" Command="{Binding IncreaseWidthCommand}" Style="{StaticResource SecondaryButtonStyle}" Width="30" Height="30" Padding="0" Margin="6,0,0,0" ToolTip="Tambah Ukuran Gambar" />
-                            <TextBlock Grid.Column="3" Text="{Binding ImageDimensionDisplayText}" FontWeight="Bold" Foreground="#2563EB" Margin="8,0,0,0" VerticalAlignment="Center" MinWidth="55" TextAlignment="Right" FontSize="12" />
+                            <Button Grid.Column="2" Content="➕" Command="{Binding IncreaseWidthCommand}" Style="{StaticResource SecondaryButtonStyle}" Width="32" Height="32" Padding="0" Margin="8,0,8,0" ToolTip="Tambah Ukuran Gambar" />
+                            <TextBlock Grid.Column="3" Text="{Binding ImageDimensionDisplayText}" FontWeight="Bold" Foreground="#38BDF8" Margin="8,0,0,0" VerticalAlignment="Center" MinWidth="52" TextAlignment="Right" FontSize="13" />
                         </Grid>
 
                         <!-- Layout Options -->
-                        <TextBlock Text="📐 Tata Letak Gambar:" FontWeight="SemiBold" Foreground="#334155" FontSize="12" />
-                        <ComboBox SelectedIndex="{Binding SelectedLayoutIndex}" Margin="0,6,0,16" Padding="8,5" FontSize="12">
+                        <TextBlock Text="📐 Tata Letak Gambar:" FontWeight="SemiBold" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,6" />
+                        <ComboBox SelectedIndex="{Binding SelectedLayoutIndex}" Margin="0,0,0,14" Height="36" Padding="10,0" VerticalContentAlignment="Center" FontSize="12">
                             <ComboBoxItem Content="Kiri ke Kanan (Alur Otomatis)" />
                             <ComboBoxItem Content="1 Gambar per Baris (Rata Tengah)" />
                             <ComboBoxItem Content="1 Gambar per Halaman (Ganti Halaman)" />
                         </ComboBox>
 
                         <!-- Margin Options -->
-                        <TextBlock Text="📄 Margin Dokumen:" FontWeight="SemiBold" Foreground="#334155" FontSize="12" />
-                        <ComboBox SelectedIndex="{Binding SelectedMarginIndex}" Margin="0,6,0,16" Padding="8,5" FontSize="12">
+                        <TextBlock Text="📄 Margin Dokumen:" FontWeight="SemiBold" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,6" />
+                        <ComboBox SelectedIndex="{Binding SelectedMarginIndex}" Margin="0,0,0,16" Height="36" Padding="10,0" VerticalContentAlignment="Center" FontSize="12">
                             <ComboBoxItem Content="Normal — 2.54 cm (1&quot;)" />
                             <ComboBoxItem Content="Sempit — 1.27 cm (0.5&quot;)" />
                             <ComboBoxItem Content="Sedang — 1.91 cm (0.75&quot;)" />
@@ -439,24 +610,24 @@
                             <ComboBoxItem Content="Tanpa Margin — 0 cm" />
                         </ComboBox>
 
-                        <Separator Margin="0,4,0,14" Background="#E2E8F0"/>
+                        <Separator Margin="0,2,0,14" Background="#334155"/>
 
                         <!-- Target Docx Output -->
-                        <TextBlock Text="📂 Lokasi Simpan (.docx):" FontWeight="SemiBold" Foreground="#334155" FontSize="12" />
-                        <Grid Margin="0,6,0,16">
+                        <TextBlock Text="📂 Lokasi Simpan (.docx):" FontWeight="SemiBold" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,6" />
+                        <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBox Grid.Column="0" Text="{Binding OutputPath}" Padding="6,5" FontSize="11" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="Telusuri..." Command="{Binding BrowseOutputPathCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" />
+                            <TextBox Grid.Column="0" Text="{Binding OutputPath}" Height="34" Padding="8,0" VerticalContentAlignment="Center" FontSize="11" />
+                            <Button Grid.Column="1" Content="Telusuri..." Command="{Binding BrowseOutputPathCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="34" Padding="14,0" Margin="8,0,0,0" />
                         </Grid>
 
                         <!-- Summary info -->
-                        <Border Background="#F8FAFC" CornerRadius="6" BorderBrush="#E2E8F0" BorderThickness="1" Padding="10" Margin="0,0,0,16">
+                        <Border Background="#0F172A" CornerRadius="8" BorderBrush="#334155" BorderThickness="1" Padding="12,10" Margin="0,0,0,14">
                             <Grid>
-                                <TextBlock Text="Jumlah Gambar:" FontSize="12" Foreground="#64748B" VerticalAlignment="Center"/>
-                                <TextBlock FontSize="12" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="Jumlah Gambar:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                <TextBlock FontSize="12" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <Run Text="{Binding ImageList.Count, Mode=OneWay}" /><Run Text=" file" />
                                 </TextBlock>
                             </Grid>
@@ -466,26 +637,26 @@
                         <Button Content="{Binding ContextMenuButtonText}" 
                                 Command="{Binding ToggleContextMenuCommand}" 
                                 Style="{StaticResource SecondaryButtonStyle}" 
-                                Margin="0,0,0,16" Padding="8,8" HorizontalAlignment="Stretch" FontSize="11" />
+                                Height="36" Margin="0,0,0,14" Padding="10,0" HorizontalAlignment="Stretch" FontSize="12" />
 
                         <!-- Action Button -->
                         <Button Content="✨ Buat Dokumen Word (.docx)" 
                                 Command="{Binding GenerateDocxCommand}" 
                                 Style="{StaticResource PrimaryButtonStyle}" 
-                                Height="44" FontSize="14" Margin="0,0,0,6" />
+                                Height="44" FontSize="14" Margin="0,0,0,4" />
 
                         <Button Content="⛔ Batal Proses" 
                                 Command="{Binding CancelProcessCommand}" 
                                 Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisConverter}}"
                                 Style="{StaticResource SecondaryButtonStyle}" 
-                                Foreground="#DC2626" Height="34" />
+                                Foreground="#EF4444" Height="36" Margin="0,6,0,0" />
                     </StackPanel>
                 </ScrollViewer>
             </Border>
         </Grid>
 
         <!-- Status Footer -->
-        <Border Grid.Row="2" Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,8">
+        <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="16,8">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -493,12 +664,12 @@
                     <ColumnDefinition Width="180" />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="{Binding StatusText}" VerticalAlignment="Center" Foreground="#475569" FontSize="12" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="0" Text="{Binding StatusText}" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="12" TextTrimming="CharacterEllipsis" />
 
                 <!-- Grid Columns Indicator -->
-                <TextBlock Grid.Column="1" Text="{Binding PreviewColumnsDisplayText}" VerticalAlignment="Center" Foreground="#64748B" FontSize="11" Margin="12,0" ToolTip="Ukuran Grid: Ctrl + Scroll Wheel (1 s/d 6 gambar per baris)" />
+                <TextBlock Grid.Column="1" Text="{Binding PreviewColumnsDisplayText}" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="11" Margin="12,0" ToolTip="Ukuran Grid: Ctrl + Scroll Wheel (1 s/d 6 gambar per baris)" />
 
-                <ProgressBar Grid.Column="2" Height="12" Value="{Binding ProgressValue}" Minimum="0" Maximum="100" Foreground="#2563EB" Background="#CBD5E1"
+                <ProgressBar Grid.Column="2" Height="12" Value="{Binding ProgressValue}" Minimum="0" Maximum="100" Foreground="#3B82F6" Background="#334155"
                              Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisConverter}}" />
             </Grid>
         </Border>
@@ -588,86 +759,86 @@
             </Border>
 
             <!-- Dialog Box -->
-            <Border Background="White" CornerRadius="12" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" BorderBrush="#E2E8F0" BorderThickness="1">
+            <Border Background="#1E293B" CornerRadius="12" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" BorderBrush="#334155" BorderThickness="1">
                 <Border.Effect>
-                    <DropShadowEffect Color="#0F172A" BlurRadius="24" ShadowDepth="8" Opacity="0.3" />
+                    <DropShadowEffect Color="#000000" BlurRadius="28" ShadowDepth="10" Opacity="0.5" />
                 </Border.Effect>
                 <StackPanel>
                     <Grid Margin="0,0,0,16">
-                        <TextBlock Text="⌨️ Pintasan Keyboard (Shortcuts)" FontSize="16" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" />
+                        <TextBlock Text="⌨️ Pintasan Keyboard (Shortcuts)" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center" />
                         <Button Content="✕" Command="{Binding CloseShortcutsHelpCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" Width="28" Height="28" Padding="0" />
                     </Grid>
 
-                    <Separator Margin="0,0,0,14" Background="#E2E8F0"/>
+                    <Separator Margin="0,0,0,14" Background="#334155"/>
 
                     <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + O" FontWeight="Bold" Foreground="#2563EB" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Tambah File Gambar" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Ctrl + O" FontWeight="Bold" Foreground="#60A5FA" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Tambah File Gambar" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
                     <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + F" FontWeight="Bold" Foreground="#2563EB" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Tambah Folder Gambar" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Ctrl + F" FontWeight="Bold" Foreground="#60A5FA" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Tambah Folder Gambar" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
                     <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + S" FontWeight="Bold" Foreground="#2563EB" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Buat Dokumen Word (.docx)" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Ctrl + S" FontWeight="Bold" Foreground="#60A5FA" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Buat Dokumen Word (.docx)" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
                     <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + Z" FontWeight="Bold" Foreground="#8B5CF6" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Batal Tindakan (Undo)" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Ctrl + Z" FontWeight="Bold" Foreground="#A78BFA" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Batal Tindakan (Undo)" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
                     <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + Y" FontWeight="Bold" Foreground="#8B5CF6" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Ulangi Tindakan (Redo)" Margin="130,0,0,0" Foreground="#334155"/>
-                    </Grid>
-
-                    <Separator Margin="0,8,0,10" Background="#F1F5F9"/>
-
-                    <Grid Margin="0,4">
-                        <TextBlock Text="Delete" FontWeight="Bold" Foreground="#DC2626" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Hapus Gambar Terpilih" Margin="130,0,0,0" Foreground="#334155"/>
-                    </Grid>
-                    <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + Delete" FontWeight="Bold" Foreground="#DC2626" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Kosongkan Semua Gambar" Margin="130,0,0,0" Foreground="#334155"/>
-                    </Grid>
-                    <Grid Margin="0,4">
-                        <TextBlock Text="Alt + ↑ / ↓" FontWeight="Bold" Foreground="#0284C7" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Pindahkan Gambar Naik / Turun" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Ctrl + Y" FontWeight="Bold" Foreground="#A78BFA" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Ulangi Tindakan (Redo)" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
 
-                    <Separator Margin="0,8,0,10" Background="#F1F5F9"/>
+                    <Separator Margin="0,8,0,10" Background="#334155"/>
 
                     <Grid Margin="0,4">
-                        <TextBlock Text="Klik Gambar" FontWeight="Bold" Foreground="#059669" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Pilih Gambar di Daftar" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Delete" FontWeight="Bold" Foreground="#F87171" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Hapus Gambar Terpilih" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
                     <Grid Margin="0,4">
-                        <TextBlock Text="Double-Klik" FontWeight="Bold" Foreground="#059669" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Pratinjau Zoom Resolusi Penuh" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Ctrl + Delete" FontWeight="Bold" Foreground="#F87171" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Kosongkan Semua Gambar" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
                     <Grid Margin="0,4">
-                        <TextBlock Text="Esc" FontWeight="Bold" Foreground="#475569" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Tutup Pratinjau / Dialog Modal" Margin="130,0,0,0" Foreground="#334155"/>
-                    </Grid>
-                    <Grid Margin="0,4">
-                        <TextBlock Text="← / →" FontWeight="Bold" Foreground="#059669" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Navigasi Gambar Sebelum / Sesudah" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Alt + ↑ / ↓" FontWeight="Bold" Foreground="#38BDF8" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Pindahkan Gambar Naik / Turun" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
 
-                    <Separator Margin="0,8,0,10" Background="#F1F5F9"/>
+                    <Separator Margin="0,8,0,10" Background="#334155"/>
 
                     <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + Scroll" FontWeight="Bold" Foreground="#D97706" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Zoom Grid (1 s/d 6 Gambar/Baris)" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Klik Gambar" FontWeight="Bold" Foreground="#34D399" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Pilih Gambar di Daftar" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
                     <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + [ + / - ]" FontWeight="Bold" Foreground="#D97706" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Perbesar / Perkecil Ukuran Grid" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Klik Ikon 🔍" FontWeight="Bold" Foreground="#34D399" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Pratinjau Zoom Resolusi Penuh" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
                     <Grid Margin="0,4">
-                        <TextBlock Text="Ctrl + 1 .. 6" FontWeight="Bold" Foreground="#D97706" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Atur 1 s/d 6 Kolom per Baris" Margin="130,0,0,0" Foreground="#334155"/>
+                        <TextBlock Text="Esc" FontWeight="Bold" Foreground="#94A3B8" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Tutup Pratinjau / Dialog Modal" Margin="130,0,0,0" Foreground="#CBD5E1"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="← / →" FontWeight="Bold" Foreground="#34D399" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Navigasi Gambar Sebelum / Sesudah" Margin="130,0,0,0" Foreground="#CBD5E1"/>
+                    </Grid>
+
+                    <Separator Margin="0,8,0,10" Background="#334155"/>
+
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + Scroll" FontWeight="Bold" Foreground="#FBBF24" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Zoom Grid (1 s/d 6 Gambar/Baris)" Margin="130,0,0,0" Foreground="#CBD5E1"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + [ + / - ]" FontWeight="Bold" Foreground="#FBBF24" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Perbesar / Perkecil Ukuran Grid" Margin="130,0,0,0" Foreground="#CBD5E1"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ctrl + 1 .. 6" FontWeight="Bold" Foreground="#FBBF24" Width="120" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Atur 1 s/d 6 Kolom per Baris" Margin="130,0,0,0" Foreground="#CBD5E1"/>
                     </Grid>
 
                     <Button Content="Tutup" Command="{Binding CloseShortcutsHelpCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,18,0,0" Height="36" />

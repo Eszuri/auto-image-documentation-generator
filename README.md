@@ -19,8 +19,8 @@ Aplikasi desktop native Windows C# WPF berkinerja tinggi yang dirancang untuk me
   * **Pemilih File Massal**: Pilih banyak file gambar sekaligus menggunakan dialog penelusuran.
   * **Pemindai Folder**: Memindai semua format yang didukung (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.gif`).
 * 🔍 **Modal Pratinjau Zoom Gambar (Full-Resolution Viewer)**:
-  * **Klik Sekali**: Memilih gambar pada daftar.
-  * **Double-Klik**: Membuka antarmuka pratinjau resolusi penuh (*Fullscreen Modal Zoom Overlay*).
+  * **Klik Ikon 🔍 (Kaca Pembesar)**: Membuka antarmuka pratinjau resolusi penuh (*Fullscreen Modal Zoom Overlay*) pada sudut kanan atas setiap kartu gambar.
+  * **Klik di Area Kartu Gambar (Luar Ikon 🔍)**: Memilih gambar pada daftar (select biasa / multiselect dengan Ctrl/Shift).
   * Dilengkapi informasi detail gambar (dimensi piksel, ukuran file, posisi urutan gambar) serta tombol navigasi Gambar Sebelumnya (`◀`), Gambar Selanjutnya (`▶`), atau tombol penutup (`✕` / tombol `Esc`).
 * 🎯 **Pembatalan Pilihan Cerdas (Smart Unselect Outside Click)**:
   * Mengeklik latar belakang kosong di luar kartu gambar akan membatalkan pilihan gambar (*unselect*).

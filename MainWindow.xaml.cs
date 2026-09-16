@@ -126,6 +126,8 @@ namespace AutoDocxGenerator
         private bool _isDragging;
         private bool _isMouseDownOnSelectedMultiItem;
         private AutoDocxGenerator.Models.ImageItem? _mouseDownItem;
+        private bool _isMouseDownOnButton;
+        private AutoDocxGenerator.Models.ImageItem? _dragSourceItem;
 
         private void ImageListView_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
@@ -149,16 +151,21 @@ namespace AutoDocxGenerator
                 _dragStartPoint = e.GetPosition(null);
                 _isMouseDownOnSelectedMultiItem = false;
                 _mouseDownItem = null;
+                _isMouseDownOnButton = false;
+                _dragSourceItem = null;
 
-                if (e.ClickCount >= 2)
+                // Let button clicks (e.g. magnifying glass zoom button) handle directly without triggering drag or selection overrides
+                if (FindAncestor<System.Windows.Controls.Button>((DependencyObject)e.OriginalSource) != null)
                 {
-                    // Allow double-click to open preview modal
+                    _isMouseDownOnButton = true;
                     return;
                 }
 
                 var item = FindAncestor<System.Windows.Controls.ListViewItem>((DependencyObject)e.OriginalSource);
                 if (item != null && item.DataContext is AutoDocxGenerator.Models.ImageItem imageItem)
                 {
+                    _dragSourceItem = imageItem;
+
                     bool isModifierHeld = (System.Windows.Input.Keyboard.Modifiers & (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift)) != 0;
                     if (DataContext is MainViewModel vm)
                     {
@@ -197,6 +204,8 @@ namespace AutoDocxGenerator
             {
                 _isMouseDownOnSelectedMultiItem = false;
                 _mouseDownItem = null;
+                _isMouseDownOnButton = false;
+                _dragSourceItem = null;
             }
         }
 
@@ -204,9 +213,18 @@ namespace AutoDocxGenerator
         {
             try
             {
-                if (_isDragging) return;
+                if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed)
+                {
+                    _dragSourceItem = null;
+                    _isMouseDownOnSelectedMultiItem = false;
+                    _mouseDownItem = null;
+                    _isMouseDownOnButton = false;
+                    return;
+                }
 
-                if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && _draggedItem == null)
+                if (_isDragging || _isMouseDownOnButton || _dragSourceItem == null) return;
+
+                if (_draggedItem == null)
                 {
                     System.Windows.Point mousePos = e.GetPosition(null);
                     System.Windows.Vector diff = _dragStartPoint - mousePos;
@@ -214,8 +232,7 @@ namespace AutoDocxGenerator
                     if (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
                         Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance)
                     {
-                        var item = FindAncestor<System.Windows.Controls.ListViewItem>((DependencyObject)e.OriginalSource);
-                        var imageItem = (item?.DataContext as AutoDocxGenerator.Models.ImageItem) ?? _mouseDownItem;
+                        var imageItem = _dragSourceItem;
 
                         if (imageItem != null && DataContext is MainViewModel vm)
                         {
@@ -253,7 +270,7 @@ namespace AutoDocxGenerator
                             data.SetData(typeof(AutoDocxGenerator.Models.ImageItem), imageItem);
                             data.SetData(typeof(List<AutoDocxGenerator.Models.ImageItem>), _draggedItems);
 
-                            DragDrop.DoDragDrop((DependencyObject?)item ?? ImageListView, data, DragDropEffects.Move);
+                            DragDrop.DoDragDrop(ImageListView, data, DragDropEffects.Move);
 
                             StopAutoScroll();
                             if (_draggedItems != null)
@@ -267,6 +284,7 @@ namespace AutoDocxGenerator
                             }
                             _draggedItem = null;
                             _draggedItems = null;
+                            _dragSourceItem = null;
                             _isDragging = false;
                         }
                     }
@@ -277,6 +295,7 @@ namespace AutoDocxGenerator
                 StopAutoScroll();
                 _draggedItem = null;
                 _draggedItems = null;
+                _dragSourceItem = null;
                 _isDragging = false;
             }
         }

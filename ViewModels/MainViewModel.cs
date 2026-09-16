@@ -776,6 +776,10 @@ namespace AutoDocxGenerator.ViewModels
 
             PreviewModalImage = target;
             SelectedImage = target;
+            if (!target.IsSelected)
+            {
+                SelectOnly(target);
+            }
 
             try
             {
