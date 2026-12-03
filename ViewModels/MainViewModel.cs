@@ -543,6 +543,34 @@ namespace AutoDocxGenerator.ViewModels
                 : $"Gambar '{selected[0].FileName}' dipindahkan turun.";
         }
 
+        [RelayCommand]
+        private void SortByTimeAscending() => SortByTime(descending: false);
+
+        [RelayCommand]
+        private void SortByTimeDescending() => SortByTime(descending: true);
+
+        private void SortByTime(bool descending)
+        {
+            if (ImageList.Count < 2) return;
+
+            var sorted = descending
+                ? ImageList.OrderByDescending(i => i.FileTime).ToList()
+                : ImageList.OrderBy(i => i.FileTime).ToList();
+
+            if (sorted.SequenceEqual(ImageList)) return;
+
+            SaveStateForUndo();
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                int current = ImageList.IndexOf(sorted[i]);
+                if (current != i) ImageList.Move(current, i);
+            }
+
+            StatusText = descending
+                ? "Gambar diurutkan berdasarkan waktu: terbaru → terlama."
+                : "Gambar diurutkan berdasarkan waktu: terlama → terbaru.";
+        }
+
         public void SelectOnly(ImageItem item)
         {
             foreach (var img in ImageList)

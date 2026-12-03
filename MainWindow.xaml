@@ -380,6 +380,7 @@
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
@@ -395,8 +396,14 @@
                     <Button Content="🧹 Kosongkan" Command="{Binding ClearAllCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,6" ToolTip="Kosongkan Seluruh Daftar (Ctrl+Delete)" />
                 </WrapPanel>
 
+                <!-- Sort Toolbar -->
+                <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+                    <Button Content="🕒 Urutkan Waktu: Terlama → Terbaru" Command="{Binding SortByTimeAscendingCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" ToolTip="Urutkan gambar berdasarkan waktu file, dari paling awal ke paling akhir" />
+                    <Button Content="🕘 Urutkan Waktu: Terbaru → Terlama" Command="{Binding SortByTimeDescendingCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" ToolTip="Urutkan gambar berdasarkan waktu file, dari paling akhir ke paling awal" />
+                </WrapPanel>
+
                 <!-- ListView or Drop Area -->
-                <Border Grid.Row="1" Background="#1E293B" CornerRadius="10" BorderBrush="#334155" BorderThickness="1">
+                <Border Grid.Row="2" Background="#1E293B" CornerRadius="10" BorderBrush="#334155" BorderThickness="1">
                     <Grid>
                         <!-- Empty Drop Hint -->
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">

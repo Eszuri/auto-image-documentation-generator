@@ -35,6 +35,8 @@ namespace AutoDocxGenerator.Models
         [ObservableProperty]
         private bool _isSelected;
 
+        public DateTime FileTime { get; private set; }
+
         public static ImageItem CreateFromFile(string path)
         {
             var fi = new FileInfo(path);
@@ -42,7 +44,8 @@ namespace AutoDocxGenerator.Models
             {
                 FilePath = path,
                 FileName = fi.Name,
-                FileSizeText = FormatFileSize(fi.Length)
+                FileSizeText = FormatFileSize(fi.Length),
+                FileTime = fi.LastWriteTime
             };
 
             item.LoadThumbnailAndMetadata();
